@@ -61,27 +61,13 @@ async fn mpsl_task(mpsl: &'static MultiprotocolServiceLayer<'static>) -> ! {
 }
 
 #[embassy_executor::task]
-async fn boot_blink(mut led: Output<'static>, oled_found: bool) {
+async fn boot_blink(mut led: Output<'static>) {
     // 2 Hz for 5 seconds (10 on/off cycles).
     for _ in 0..10 {
         led.set_high();
         Timer::after_millis(250).await;
         led.set_low();
         Timer::after_millis(250).await;
-    }
-
-    // Diagnostic: if no OLED ACK was seen at 0x3C/0x3D, blink 3 short pulses
-    // every 2 seconds so the issue is visible without RTT.
-    if !oled_found {
-        loop {
-            for _ in 0..3 {
-                led.set_high();
-                Timer::after_millis(100).await;
-                led.set_low();
-                Timer::after_millis(100).await;
-            }
-            Timer::after(Duration::from_secs(2)).await;
-        }
     }
 }
 
@@ -247,39 +233,9 @@ async fn main(spawner: Spawner) {
     );
     let mut batt_proc = BatteryProcessor::new(2000, 2806);
 
-    // OLED: SSD1306 128x32, I2C, vertical (rotate 90).
-    static TX_BUF: StaticCell<[u8; 128]> = StaticCell::new();
-    let tx_buf = TX_BUF.init([0; 128]);
-    let mut i2c = Twim::new(
-        p.TWISPI0,
-        Irqs,
-        p.P0_13,
-        p.P0_12,
-        twim::Config::default(),
-        tx_buf,
-    );
-
-    // Probe both common SSD1306 addresses before handing the bus to the driver.
-    let mut oled_addr = 0x3C;
-    let mut oled_found = false;
-    for addr in [0x3C, 0x3D] {
-        // Control byte 0x00 + display-off command; a harmless probe.
-        if i2c.write(addr, &[0x00, 0xAE]).await.is_ok() {
-            info!("OLED ACK at 0x{:02X}", addr);
-            oled_addr = addr;
-            oled_found = true;
-            break;
-        } else {
-            info!("no OLED ACK at 0x{:02X}", addr);
-        }
-    }
-
-    let interface = I2CInterface::new(i2c, oled_addr, 0x40);
-    let display = Ssd1306Async::new(interface, DisplaySize128x32, DisplayRotation::Rotate90)
-        .into_buffered_graphics_mode();
-    let mut oled = DisplayProcessor::new(display).with_render_interval(Duration::from_secs(1));
-
-    // Indicator LEDs and RGB power test pins.
+    // Indicator LEDs and RGB power test pins. Start the boot blink before any
+    // I2C/display work so a display problem can never prevent the LED from
+    // indicating that the MCU booted.
     let led1 = Output::new(p.P0_23, Level::Low, OutputDrive::Standard);
     let mut led2 = Output::new(p.P0_24, Level::Low, OutputDrive::Standard);
     led2.set_low();
@@ -291,8 +247,27 @@ async fn main(spawner: Spawner) {
 
     // P0.10: PMOS gate. Initial high = off (gate pull-down = on).
     let pmos = Output::new(p.P0_10, Level::High, OutputDrive::Standard);
-    spawner.spawn(boot_blink(led1, oled_found).unwrap());
+    spawner.spawn(boot_blink(led1).unwrap());
     spawner.spawn(pmos_test(pmos).unwrap());
+
+    // OLED: SSD1306 128x32, I2C, vertical (rotate 90).
+    // The display runs as its own task; a display init problem must not block
+    // the keyboard/BLE tasks.
+    static TX_BUF: StaticCell<[u8; 128]> = StaticCell::new();
+    let tx_buf = TX_BUF.init([0; 128]);
+    interrupt::TWISPI0.set_priority(interrupt::Priority::P3);
+    let i2c = Twim::new(
+        p.TWISPI0,
+        Irqs,
+        p.P0_13,
+        p.P0_12,
+        twim::Config::default(),
+        tx_buf,
+    );
+    let interface = I2CInterface::new(i2c, 0x3C, 0x40);
+    let display = Ssd1306Async::new(interface, DisplaySize128x32, DisplayRotation::Rotate90)
+        .into_buffered_graphics_mode();
+    let mut oled = DisplayProcessor::new(display);
 
     let mut wpm_processor = WpmProcessor::new();
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
