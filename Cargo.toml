@@ -73,6 +73,18 @@ path = "src/bin/oled_test.rs"
 test = false
 bench = false
 
+[[bin]]
+name = "oled_test_90"
+path = "src/bin/oled_test_90.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "oled_test_270"
+path = "src/bin/oled_test_270.rs"
+test = false
+bench = false
+
 [profile.dev]
 codegen-units = 1
 debug = true
