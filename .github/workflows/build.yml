@@ -32,7 +32,7 @@ jobs:
 
       - name: Show size
         run: |
-          cargo size --release -A
+          cargo size --release -- -A
           arm-none-eabi-size target/thumbv7em-none-eabihf/release/number17
 
       - name: Package
