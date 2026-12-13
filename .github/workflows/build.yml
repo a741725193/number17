@@ -30,6 +30,11 @@ jobs:
           AR_thumbv7em_none_eabihf: arm-none-eabi-ar
         run: cargo build --release
 
+      - name: Show size
+        run: |
+          cargo size --release -A
+          arm-none-eabi-size target/thumbv7em-none-eabihf/release/number17
+
       - name: Package
         run: |
           cargo objcopy --release -- -O ihex number17.hex
