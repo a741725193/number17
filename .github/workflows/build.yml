@@ -32,13 +32,15 @@ jobs:
 
       - name: Show size
         run: |
-          cargo size --release -- -A
-          arm-none-eabi-size target/thumbv7em-none-eabihf/release/number17
+          cargo size --release --bin number17 -- -A
+          cargo size --release --bin oled_test -- -A
+          arm-none-eabi-size target/thumbv7em-none-eabihf/release/number17 target/thumbv7em-none-eabihf/release/oled_test
 
       - name: Package
         run: |
-          cargo objcopy --release -- -O ihex number17.hex
-          cargo objcopy --release -- -O binary number17.bin
+          cargo objcopy --release --bin number17 -- -O ihex number17.hex
+          cargo objcopy --release --bin number17 -- -O binary number17.bin
+          cargo objcopy --release --bin oled_test -- -O ihex oled_test.hex
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -47,4 +49,6 @@ jobs:
           path: |
             number17.hex
             number17.bin
+            oled_test.hex
             target/thumbv7em-none-eabihf/release/number17
+            target/thumbv7em-none-eabihf/release/oled_test
