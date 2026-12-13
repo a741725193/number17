@@ -67,6 +67,12 @@ name = "number17"
 test = false
 bench = false
 
+[[bin]]
+name = "oled_test"
+path = "src/bin/oled_test.rs"
+test = false
+bench = false
+
 [profile.dev]
 codegen-units = 1
 debug = true
