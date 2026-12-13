@@ -99,7 +99,7 @@ adc_divider_measured = 2000
 adc_divider_total = 2806
 
 [rmk]
-num_ble_profiles = 3
+ble_profiles_num = 3
 split_central_sleep_timeout_seconds = 7200
 macro_space_size = 128
 fork_max_num = 0
