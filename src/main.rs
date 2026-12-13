@@ -44,6 +44,13 @@ use vial::{VIAL_KEYBOARD_DEF, VIAL_KEYBOARD_ID};
 
 use display_interface_i2c::I2CInterface;
 
+#[cfg(feature = "oled_rot90")]
+const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate90;
+#[cfg(feature = "oled_rot270")]
+const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate270;
+#[cfg(not(any(feature = "oled_rot90", feature = "oled_rot270")))]
+const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate0;
+
 bind_interrupts!(struct Irqs {
     SAADC => saadc::InterruptHandler;
     TWISPI0 => twim::InterruptHandler<TWISPI0>;
@@ -265,7 +272,7 @@ async fn main(spawner: Spawner) {
         tx_buf,
     );
     let interface = I2CInterface::new(i2c, 0x3C, 0x40);
-    let display = Ssd1306Async::new(interface, DisplaySize128x32, DisplayRotation::Rotate0)
+    let display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
         .into_buffered_graphics_mode();
     let mut oled = DisplayProcessor::new(display).with_render_interval(Duration::from_secs(1));
 

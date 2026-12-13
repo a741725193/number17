@@ -41,11 +41,13 @@ jobs:
 
       - name: Package
         run: |
-          cargo objcopy --release --bin number17 -- -O ihex number17.hex
-          cargo objcopy --release --bin number17 -- -O binary number17.bin
-          cargo objcopy --release --bin oled_test -- -O ihex oled_test.hex
-          cargo objcopy --release --bin oled_test_90 -- -O ihex oled_test_90.hex
-          cargo objcopy --release --bin oled_test_270 -- -O ihex oled_test_270.hex
+          cargo objcopy --release --bin number17 -- -O ihex number17_rot0.hex
+          cargo objcopy --release --bin number17 -- -O binary number17_rot0.bin
+          cargo objcopy --release --features oled_rot90 --bin number17 -- -O ihex number17_rot90.hex
+          cargo objcopy --release --features oled_rot270 --bin number17 -- -O ihex number17_rot270.hex
+          cargo objcopy --release --bin oled_test -- -O ihex oled_test_rot0.hex
+          cargo objcopy --release --bin oled_test_90 -- -O ihex oled_test_rot90.hex
+          cargo objcopy --release --bin oled_test_270 -- -O ihex oled_test_rot270.hex
           cargo objcopy --release --bin ec11_test -- -O ihex ec11_test.hex
 
       - name: Upload artifacts
@@ -53,11 +55,13 @@ jobs:
         with:
           name: number17-firmware
           path: |
-            number17.hex
-            number17.bin
-            oled_test.hex
-            oled_test_90.hex
-            oled_test_270.hex
+            number17_rot0.hex
+            number17_rot0.bin
+            number17_rot90.hex
+            number17_rot270.hex
+            oled_test_rot0.hex
+            oled_test_rot90.hex
+            oled_test_rot270.hex
             ec11_test.hex
             target/thumbv7em-none-eabihf/release/number17
             target/thumbv7em-none-eabihf/release/oled_test
