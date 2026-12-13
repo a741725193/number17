@@ -100,6 +100,7 @@ adc_divider_total = 2806
 
 [rmk]
 ble_profiles_num = 3
+debounce_time = 8
 split_central_sleep_timeout_seconds = 7200
 macro_space_size = 128
 fork_max_num = 0
