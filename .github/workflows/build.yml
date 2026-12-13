@@ -36,7 +36,8 @@ jobs:
           cargo size --release --bin oled_test -- -A
           cargo size --release --bin oled_test_90 -- -A
           cargo size --release --bin oled_test_270 -- -A
-          arm-none-eabi-size target/thumbv7em-none-eabihf/release/number17 target/thumbv7em-none-eabihf/release/oled_test target/thumbv7em-none-eabihf/release/oled_test_90 target/thumbv7em-none-eabihf/release/oled_test_270
+          cargo size --release --bin ec11_test -- -A
+          arm-none-eabi-size target/thumbv7em-none-eabihf/release/number17 target/thumbv7em-none-eabihf/release/oled_test target/thumbv7em-none-eabihf/release/oled_test_90 target/thumbv7em-none-eabihf/release/oled_test_270 target/thumbv7em-none-eabihf/release/ec11_test
 
       - name: Package
         run: |
@@ -45,6 +46,7 @@ jobs:
           cargo objcopy --release --bin oled_test -- -O ihex oled_test.hex
           cargo objcopy --release --bin oled_test_90 -- -O ihex oled_test_90.hex
           cargo objcopy --release --bin oled_test_270 -- -O ihex oled_test_270.hex
+          cargo objcopy --release --bin ec11_test -- -O ihex ec11_test.hex
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -56,7 +58,9 @@ jobs:
             oled_test.hex
             oled_test_90.hex
             oled_test_270.hex
+            ec11_test.hex
             target/thumbv7em-none-eabihf/release/number17
             target/thumbv7em-none-eabihf/release/oled_test
             target/thumbv7em-none-eabihf/release/oled_test_90
             target/thumbv7em-none-eabihf/release/oled_test_270
+            target/thumbv7em-none-eabihf/release/ec11_test
