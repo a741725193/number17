@@ -265,9 +265,9 @@ async fn main(spawner: Spawner) {
         tx_buf,
     );
     let interface = I2CInterface::new(i2c, 0x3C, 0x40);
-    let display = Ssd1306Async::new(interface, DisplaySize128x32, DisplayRotation::Rotate90)
+    let display = Ssd1306Async::new(interface, DisplaySize128x32, DisplayRotation::Rotate0)
         .into_buffered_graphics_mode();
-    let mut oled = DisplayProcessor::new(display);
+    let mut oled = DisplayProcessor::new(display).with_render_interval(Duration::from_secs(1));
 
     let mut wpm_processor = WpmProcessor::new();
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
