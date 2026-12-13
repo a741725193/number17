@@ -1,0 +1,72 @@
+use rmk::types::action::{EncoderAction, KeyAction};
+use rmk::{a, encoder, k, layer, mo};
+
+pub(crate) const COL: usize = 4;
+pub(crate) const ROW: usize = 5;
+pub(crate) const NUM_LAYER: usize = 6;
+pub(crate) const NUM_ENCODER: usize = 1;
+
+#[rustfmt::skip]
+pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
+    [
+        // Layer 0: base numpad
+        layer!([
+            [mo!(1),           k!(KpSlash),    k!(KpAsterisk), k!(KpMinus)],
+            [k!(Kp7),          k!(Kp8),        k!(Kp9),        k!(KpPlus)],
+            [k!(Kp4),          k!(Kp5),        k!(Kp6),        a!(No)],
+            [k!(Kp1),          k!(Kp2),        k!(Kp3),        k!(KpEnter)],
+            [a!(No),           k!(Kp0),        k!(KpDot),      a!(No)]
+        ]),
+        // Layer 1: function layer (NumLock on the 0 position)
+        layer!([
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), k!(NumLock),     a!(Transparent), a!(Transparent)]
+        ]),
+        // Layer 2: reserved
+        layer!([
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)]
+        ]),
+        // Layer 3: reserved
+        layer!([
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)]
+        ]),
+        // Layer 4: reserved
+        layer!([
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)]
+        ]),
+        // Layer 5: reserved
+        layer!([
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
+            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)]
+        ]),
+    ]
+}
+
+pub const fn get_default_encoder_map() -> [[EncoderAction; NUM_ENCODER]; NUM_LAYER] {
+    [
+        [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+        [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+        [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+        [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+        [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+        [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+    ]
+}

@@ -2,7 +2,7 @@
 
 RMK firmware and hardware notes for **number17**, a 17-key numpad with an EC11 rotary encoder and a 0.91" OLED.
 
-> Status: **design / bring-up phase**. The firmware is not buildable yet. This repository currently documents the confirmed hardware definition and layout.
+> Status: **bring-up firmware in progress**. The first firmware build is produced by GitHub Actions; hardware bring-up and verification are still pending.
 
 ## Hardware
 

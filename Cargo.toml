@@ -1,0 +1,84 @@
+[package]
+name = "number17"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "RMK firmware for the number17 17-key numpad"
+repository = "https://github.com/a741725193/number17"
+readme = "README.md"
+
+[dependencies]
+rmk = { version = "0.9.0", default-features = false, features = [
+    "defmt",
+    "storage",
+    "vial",
+    "watchdog",
+    "async_matrix",
+    "nrf52832_ble",
+    "ssd1306",
+] }
+nrf-sdc = { version = "0.4.0", features = [
+    "defmt",
+    "peripheral",
+    "central",
+    "nrf52832",
+] }
+nrf-mpsl = { version = "0.4.0", features = [
+    "defmt",
+    "critical-section-impl",
+    "nrf52832",
+] }
+bt-hci = { version = "0.10", features = ["defmt"] }
+
+ssd1306 = { version = "0.10", features = ["async"] }
+display-interface-i2c = "0.5"
+embedded-graphics = "0.8"
+
+cortex-m = "0.7.7"
+cortex-m-rt = "0.7.5"
+embassy-time = { version = "0.5", features = ["tick-hz-32_768", "defmt"] }
+embassy-nrf = { version = "0.11", features = [
+    "defmt",
+    "nrf52832",
+    "nfc-pins-as-gpio",
+    "time-driver-rtc1",
+    "gpiote",
+    "unstable-pac",
+    "time",
+] }
+embassy-executor = { version = "0.10", features = [
+    "defmt",
+    "platform-cortex-m",
+    "executor-thread",
+] }
+defmt = "1"
+defmt-rtt = "1"
+panic-probe = { version = "1", features = ["print-defmt"] }
+static_cell = "2"
+once_cell = { version = "1.19", features = ["atomic-polyfill"], default-features = false }
+
+[build-dependencies]
+xz2 = "0.1.7"
+json = "0.12"
+const-gen = "1.6"
+
+[[bin]]
+name = "number17"
+test = false
+bench = false
+
+[profile.dev]
+codegen-units = 1
+debug = true
+opt-level = 1
+overflow-checks = true
+lto = false
+panic = "unwind"
+
+[profile.release]
+codegen-units = 1
+debug = true
+panic = "abort"
+opt-level = "z"
+overflow-checks = false
+lto = "fat"

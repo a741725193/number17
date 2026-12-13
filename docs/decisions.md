@@ -23,17 +23,17 @@
 - DCDC enabled (10 µH inductor); 32 MHz and 32.768 kHz external crystals.
 - SWD exposed; J-Link; flash `.hex`.
 - Repository public under `a741725193/number17`.
+- License: MIT OR Apache-2.0.
+- BLE channel display Plan B approved; a public RMK fork/patch under `a741725193` is acceptable.
+- L1 function keymap is deferred; only `NumLock` on the `0` position for now.
+- EC11 press only toggles the OLED; no other key action.
 
 ## Open
 
-- License (MIT OR Apache-2.0?).
-- Confirm product/BLE name `numpad17`.
-- Vial keyboard ID and `vendorId`/`productId`.
-- Public RMK fork under `a741725193` for the BLE profile-status patch?
 - PMOS test result: does RGB V+ drop to 0 V?
 - OLED rotation: 90° or 270°.
-- L1 function keymap details.
-- Whether EC11 push also sends a HID key.
+- Public RMK fork under `a741725193` for the BLE profile-status patch (approved, not created yet).
+- L1 function keymap details (deferred).
 - Whether GitHub Actions should also produce `.uf2` (only useful with a bootloader).
 - If flash is tight: reduce storage from 16 to 8 sectors (needs approval).
 - Confirm 32.768 kHz crystal is on P0.00/P0.01.

@@ -1,0 +1,45 @@
+name: Build firmware
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.96.0
+        with:
+          components: rust-src, rustfmt, llvm-tools
+          targets: thumbv7em-none-eabihf
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi clang libclang-dev llvm liblzma-dev
+          echo "LIBCLANG_PATH=$(llvm-config --libdir)" >> "$GITHUB_ENV"
+
+      - name: Install cargo tools
+        run: cargo install flip-link cargo-binutils --locked
+
+      - name: Build
+        env:
+          CC_thumbv7em_none_eabihf: arm-none-eabi-gcc
+          AR_thumbv7em_none_eabihf: arm-none-eabi-ar
+        run: cargo build --release
+
+      - name: Package
+        run: |
+          cargo objcopy --release -- -O ihex number17.hex
+          cargo objcopy --release -- -O binary number17.bin
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: number17-firmware
+          path: |
+            number17.hex
+            number17.bin
+            target/thumbv7em-none-eabihf/release/number17
