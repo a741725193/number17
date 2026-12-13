@@ -36,9 +36,9 @@ use rmk::matrix::Matrix;
 use rmk::processor::builtin::wpm::WpmProcessor;
 use rmk::watchdog::Nrf52Watchdog;
 use rmk::{KeymapData, initialize_keymap_and_storage, run_all};
-use ssd1306::prelude::*;
 use ssd1306::rotation::DisplayRotation;
 use ssd1306::size::DisplaySize128x32;
+use ssd1306::Ssd1306Async;
 use static_cell::StaticCell;
 use vial::{VIAL_KEYBOARD_DEF, VIAL_KEYBOARD_ID};
 
