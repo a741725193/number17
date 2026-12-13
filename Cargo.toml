@@ -85,6 +85,12 @@ path = "src/bin/oled_test_270.rs"
 test = false
 bench = false
 
+[[bin]]
+name = "ec11_test"
+path = "src/bin/ec11_test.rs"
+test = false
+bench = false
+
 [profile.dev]
 codegen-units = 1
 debug = true
