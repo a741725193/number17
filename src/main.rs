@@ -159,6 +159,30 @@ async fn main(spawner: Spawner) {
     config.dcdc.reg1 = true;
     let p = embassy_nrf::init(config);
 
+    // Diagnostic: initialize and draw the OLED before MPSL/BLE starts.
+    // This mirrors the standalone oled_test firmware that is known to work.
+    static TX_BUF: StaticCell<[u8; 256]> = StaticCell::new();
+    let tx_buf = TX_BUF.init([0; 256]);
+    interrupt::TWISPI0.set_priority(interrupt::Priority::P3);
+    let i2c = Twim::new(
+        p.TWISPI0,
+        Irqs,
+        p.P0_13,
+        p.P0_12,
+        twim::Config::default(),
+        tx_buf,
+    );
+    let interface = I2CInterface::new(i2c, 0x3C, 0x40);
+    let mut display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
+        .into_buffered_graphics_mode();
+    let _ = DisplayConfigAsync::init(&mut display).await;
+    let _ = display.clear(BinaryColor::Off);
+    let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
+    let _ = Text::new("N17", Point::new(0, 10), style).draw(&mut display);
+    let _ = Text::new("OK", Point::new(0, 24), style).draw(&mut display);
+    let _ = Ssd1306Async::flush(&mut display).await;
+    drop(display);
+
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
     let lfclk_cfg = mpsl::raw::mpsl_clock_lfclk_cfg_t {
         source: mpsl::raw::MPSL_CLOCK_LF_SRC_XTAL as u8,
@@ -279,25 +303,6 @@ async fn main(spawner: Spawner) {
     let pmos = Output::new(p.P0_10, Level::High, OutputDrive::Standard);
     spawner.spawn(boot_blink(led1).unwrap());
     spawner.spawn(pmos_test(pmos).unwrap());
-
-    // OLED: SSD1306 128x32, I2C, vertical (rotate 90).
-    // The display runs as its own task; a display init problem must not block
-    // the keyboard/BLE tasks.
-    static TX_BUF: StaticCell<[u8; 256]> = StaticCell::new();
-    let tx_buf = TX_BUF.init([0; 256]);
-    interrupt::TWISPI0.set_priority(interrupt::Priority::P3);
-    let i2c = Twim::new(
-        p.TWISPI0,
-        Irqs,
-        p.P0_13,
-        p.P0_12,
-        twim::Config::default(),
-        tx_buf,
-    );
-    let interface = I2CInterface::new(i2c, 0x3C, 0x40);
-    let display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
-        .into_buffered_graphics_mode();
-    spawner.spawn(oled_task(display).unwrap());
 
     let mut wpm_processor = WpmProcessor::new();
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
