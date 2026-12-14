@@ -209,9 +209,9 @@ async fn main(spawner: Spawner) {
         oled_status.set_low();
     }
     oled_status.persist();
-    // Keep the display/TWIM object alive for the lifetime of main. Dropping it
-    // here releases the I2C peripheral before MPSL/BLE starts.
-    core::mem::forget(display);
+    // Keep the display alive in a task and re-init/redraw every second. This
+    // makes it visible whether I2C still works after MPSL/BLE starts.
+    spawner.spawn(oled_task(display).unwrap());
 
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
     let lfclk_cfg = mpsl::raw::mpsl_clock_lfclk_cfg_t {
