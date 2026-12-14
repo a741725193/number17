@@ -99,9 +99,7 @@ async fn pmos_test(mut pin: Output<'static>) -> ! {
 
 #[embassy_executor::task]
 async fn oled_task(mut display: OledDisplay) -> ! {
-    // Explicit init/draw/flush path, matching the standalone OLED test that
-    // is known to work on this panel.
-    let _ = DisplayConfigAsync::init(&mut display).await;
+    // The display has already been initialized by main; just keep redrawing.
     loop {
         let _ = display.clear(BinaryColor::Off);
         let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
@@ -326,10 +324,11 @@ async fn main(spawner: Spawner) {
     rgb_data.set_low();
     rgb_data.persist();
 
-    // P0.10: PMOS gate. Initial high = off (gate pull-down = on).
-    let pmos = Output::new(p.P0_10, Level::High, OutputDrive::Standard);
+    // P0.10: PMOS gate. Keep low = PMOS ON so the OLED/RGB rail stays powered.
+    // The PMOS test is finished; do not toggle this pin anymore for now.
+    let pmos = Output::new(p.P0_10, Level::Low, OutputDrive::Standard);
+    pmos.persist();
     spawner.spawn(boot_blink(led1).unwrap());
-    spawner.spawn(pmos_test(pmos).unwrap());
 
     let mut wpm_processor = WpmProcessor::new();
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
