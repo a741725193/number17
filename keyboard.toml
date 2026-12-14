@@ -35,7 +35,7 @@ MO(1) KpSlash KpAsterisk KpMinus No
 Kp7 Kp8 Kp9 KpPlus
 Kp4 Kp5 Kp6
 Kp1 Kp2 Kp3 KpEnter
-Kp0 KpDot
+User5 KpDot
 """
 
 [[keymap.layer]]
