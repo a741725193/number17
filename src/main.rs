@@ -25,8 +25,11 @@ use rmk::ble::BleTransport;
 use rmk::config::{
     BehaviorConfig, BleBatteryConfig, DeviceConfig, PositionalConfig, RmkConfig, StorageConfig, VialConfig,
 };
+use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoTextStyle};
+use embedded_graphics::pixelcolor::BinaryColor;
+use embedded_graphics::prelude::*;
+use embedded_graphics::text::Text;
 use rmk::debounce::default_debouncer::DefaultDebouncer;
-use rmk::display::{DisplayProcessor, OledRenderer};
 use rmk::host::HostService;
 use rmk::input_device::adc::{AnalogEventType, NrfAdc};
 use rmk::input_device::battery::BatteryProcessor;
@@ -36,6 +39,7 @@ use rmk::matrix::Matrix;
 use rmk::processor::builtin::wpm::WpmProcessor;
 use rmk::watchdog::Nrf52Watchdog;
 use rmk::{KeymapData, initialize_keymap_and_storage, run_all};
+use ssd1306::mode::{BufferedGraphicsModeAsync, DisplayConfigAsync};
 use ssd1306::rotation::DisplayRotation;
 use ssd1306::size::DisplaySize128x32;
 use ssd1306::Ssd1306Async;
@@ -46,6 +50,12 @@ use display_interface_i2c::I2CInterface;
 
 // OLED is mounted such that Rotate270 gives the upright vertical layout.
 const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate270;
+
+type OledDisplay = Ssd1306Async<
+    I2CInterface<Twim<'static>>,
+    DisplaySize128x32,
+    BufferedGraphicsModeAsync<DisplaySize128x32>,
+>;
 
 bind_interrupts!(struct Irqs {
     SAADC => saadc::InterruptHandler;
@@ -83,6 +93,21 @@ async fn pmos_test(mut pin: Output<'static>) -> ! {
         Timer::after(Duration::from_secs(10)).await;
         pin.set_low();
         Timer::after(Duration::from_secs(10)).await;
+    }
+}
+
+#[embassy_executor::task]
+async fn oled_task(mut display: OledDisplay) -> ! {
+    // Explicit init/draw/flush path, matching the standalone OLED test that
+    // is known to work on this panel.
+    let _ = DisplayConfigAsync::init(&mut display).await;
+    loop {
+        let _ = display.clear(BinaryColor::Off);
+        let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
+        let _ = Text::new("N17", Point::new(0, 10), style).draw(&mut display);
+        let _ = Text::new("OK", Point::new(0, 24), style).draw(&mut display);
+        let _ = Ssd1306Async::flush(&mut display).await;
+        Timer::after(Duration::from_secs(1)).await;
     }
 }
 
@@ -273,8 +298,7 @@ async fn main(spawner: Spawner) {
     let interface = I2CInterface::new(i2c, 0x3C, 0x40);
     let display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
         .into_buffered_graphics_mode();
-    let mut oled = DisplayProcessor::with_renderer(display, OledRenderer::default())
-        .with_render_interval(Duration::from_secs(1));
+    spawner.spawn(oled_task(display).unwrap());
 
     let mut wpm_processor = WpmProcessor::new();
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
@@ -285,7 +309,6 @@ async fn main(spawner: Spawner) {
         adc_device,
         storage,
         ble_transport,
-        oled,
         wpm_processor,
         batt_proc,
         keyboard,
