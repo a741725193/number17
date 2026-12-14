@@ -26,7 +26,7 @@ use rmk::config::{
     BehaviorConfig, BleBatteryConfig, DeviceConfig, PositionalConfig, RmkConfig, StorageConfig, VialConfig,
 };
 use rmk::debounce::default_debouncer::DefaultDebouncer;
-use rmk::display::DisplayProcessor;
+use rmk::display::{DisplayProcessor, OledRenderer};
 use rmk::host::HostService;
 use rmk::input_device::adc::{AnalogEventType, NrfAdc};
 use rmk::input_device::battery::BatteryProcessor;
@@ -44,12 +44,8 @@ use vial::{VIAL_KEYBOARD_DEF, VIAL_KEYBOARD_ID};
 
 use display_interface_i2c::I2CInterface;
 
-#[cfg(feature = "oled_rot90")]
-const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate90;
-#[cfg(feature = "oled_rot270")]
+// OLED is mounted such that Rotate270 gives the upright vertical layout.
 const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate270;
-#[cfg(not(any(feature = "oled_rot90", feature = "oled_rot270")))]
-const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate0;
 
 bind_interrupts!(struct Irqs {
     SAADC => saadc::InterruptHandler;
@@ -260,8 +256,8 @@ async fn main(spawner: Spawner) {
     // OLED: SSD1306 128x32, I2C, vertical (rotate 90).
     // The display runs as its own task; a display init problem must not block
     // the keyboard/BLE tasks.
-    static TX_BUF: StaticCell<[u8; 128]> = StaticCell::new();
-    let tx_buf = TX_BUF.init([0; 128]);
+    static TX_BUF: StaticCell<[u8; 256]> = StaticCell::new();
+    let tx_buf = TX_BUF.init([0; 256]);
     interrupt::TWISPI0.set_priority(interrupt::Priority::P3);
     let i2c = Twim::new(
         p.TWISPI0,
@@ -274,7 +270,8 @@ async fn main(spawner: Spawner) {
     let interface = I2CInterface::new(i2c, 0x3C, 0x40);
     let display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
         .into_buffered_graphics_mode();
-    let mut oled = DisplayProcessor::new(display).with_render_interval(Duration::from_secs(1));
+    let mut oled = DisplayProcessor::with_renderer(display, OledRenderer::default())
+        .with_render_interval(Duration::from_secs(1));
 
     let mut wpm_processor = WpmProcessor::new();
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
