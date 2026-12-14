@@ -3,6 +3,38 @@
     "vendorId": "0x4C4B",
     "productId": "0x4643",
     "lighting": "none",
+    "customKeycodes": [
+        {
+            "name": "BT0",
+            "title": "Bluetooth profile 0",
+            "shortName": "BT0"
+        },
+        {
+            "name": "BT1",
+            "title": "Bluetooth profile 1",
+            "shortName": "BT1"
+        },
+        {
+            "name": "BT2",
+            "title": "Bluetooth profile 2",
+            "shortName": "BT2"
+        },
+        {
+            "name": "BT_NEXT",
+            "title": "Next Bluetooth profile",
+            "shortName": "BT+"
+        },
+        {
+            "name": "BT_PREV",
+            "title": "Previous Bluetooth profile",
+            "shortName": "BT-"
+        },
+        {
+            "name": "BT_CLEAR",
+            "title": "Clear current profile bond and reconnect",
+            "shortName": "BT\nCLR"
+        }
+    ],
     "matrix": {
         "rows": 5,
         "cols": 4
