@@ -30,7 +30,7 @@ use rmk::display::{DisplayProcessor, OledRenderer};
 use rmk::host::HostService;
 use rmk::input_device::adc::{AnalogEventType, NrfAdc};
 use rmk::input_device::battery::BatteryProcessor;
-use rmk::input_device::rotary_encoder::RotaryEncoder;
+use rmk::input_device::rotary_encoder::{DefaultPhase, RotaryEncoder};
 use rmk::keyboard::Keyboard;
 use rmk::matrix::Matrix;
 use rmk::processor::builtin::wpm::WpmProcessor;
@@ -178,6 +178,9 @@ async fn main(spawner: Spawner) {
     // EC11 on P0.11/P0.09, 30 detents / 15 pulses -> resolution 2.
     let pin_a = Input::new(p.P0_11, Pull::Up);
     let pin_b = Input::new(p.P0_09, Pull::Up);
+    #[cfg(feature = "ec11_debug")]
+    let mut encoder = RotaryEncoder::with_phase(pin_a, pin_b, DefaultPhase, 0);
+    #[cfg(not(feature = "ec11_debug"))]
     let mut encoder = RotaryEncoder::with_resolution(pin_a, pin_b, 2, false, 0);
 
     let device_config = DeviceConfig {
