@@ -16,7 +16,7 @@ use embassy_nrf::peripherals::{RNG, SAADC, TWISPI0};
 use embassy_nrf::saadc::{self, AnyInput, Input as _, Saadc};
 use embassy_nrf::twim::{self, Twim};
 use embassy_nrf::{bind_interrupts, rng, Peri};
-use embassy_time::{Duration, Timer};
+use embassy_time::{with_timeout, Duration, Timer};
 use nrf_mpsl::Flash;
 use nrf_sdc::mpsl::MultiprotocolServiceLayer;
 use nrf_sdc::{self as sdc, mpsl};
@@ -160,11 +160,14 @@ async fn main(spawner: Spawner) {
     let p = embassy_nrf::init(config);
 
     // Diagnostic: initialize and draw the OLED before MPSL/BLE starts.
-    // This mirrors the standalone oled_test firmware that is known to work.
+    // LED2 is used as an OLED status indicator during this debug build:
+    //   LED2 ON  = probe + init + draw + flush succeeded
+    //   LED2 OFF = OLED probe/init/flush failed
+    let mut oled_status = Output::new(p.P0_24, Level::Low, OutputDrive::Standard);
     static TX_BUF: StaticCell<[u8; 256]> = StaticCell::new();
     let tx_buf = TX_BUF.init([0; 256]);
     interrupt::TWISPI0.set_priority(interrupt::Priority::P3);
-    let i2c = Twim::new(
+    let mut i2c = Twim::new(
         p.TWISPI0,
         Irqs,
         p.P0_13,
@@ -172,15 +175,39 @@ async fn main(spawner: Spawner) {
         twim::Config::default(),
         tx_buf,
     );
-    let interface = I2CInterface::new(i2c, 0x3C, 0x40);
+
+    Timer::after(Duration::from_millis(100)).await;
+    let mut oled_addr = 0x3C;
+    let mut oled_found = false;
+    for addr in [0x3C, 0x3D] {
+        if matches!(
+            with_timeout(Duration::from_millis(50), i2c.write(addr, &[0x00, 0xAE])).await,
+            Ok(Ok(()))
+        ) {
+            oled_addr = addr;
+            oled_found = true;
+            break;
+        }
+    }
+
+    let interface = I2CInterface::new(i2c, oled_addr, 0x40);
     let mut display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
         .into_buffered_graphics_mode();
-    let _ = DisplayConfigAsync::init(&mut display).await;
-    let _ = display.clear(BinaryColor::Off);
-    let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
-    let _ = Text::new("N17", Point::new(0, 10), style).draw(&mut display);
-    let _ = Text::new("OK", Point::new(0, 24), style).draw(&mut display);
-    let _ = Ssd1306Async::flush(&mut display).await;
+    let init_ok = DisplayConfigAsync::init(&mut display).await.is_ok();
+    let mut flush_ok = false;
+    if init_ok {
+        let _ = display.clear(BinaryColor::Off);
+        let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
+        let _ = Text::new("N17", Point::new(0, 10), style).draw(&mut display);
+        let _ = Text::new("OK", Point::new(0, 24), style).draw(&mut display);
+        flush_ok = Ssd1306Async::flush(&mut display).await.is_ok();
+    }
+    if oled_found && flush_ok {
+        oled_status.set_high();
+    } else {
+        oled_status.set_low();
+    }
+    oled_status.persist();
     drop(display);
 
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
@@ -224,12 +251,12 @@ async fn main(spawner: Spawner) {
     let saadc = init_adc(adc_pin, p.SAADC);
     saadc.calibrate().await;
 
-    // EC11 on P0.11/P0.09, 30 detents / 15 pulses -> resolution 2.
-    let pin_a = Input::new(p.P0_11, Pull::Up);
-    let pin_b = Input::new(p.P0_09, Pull::Up);
-    // DefaultPhase is confirmed to produce events on this encoder. The
-    // `ec11_debug` feature only changes the keymap to Kc1/Kc2 for testing.
-    let mut encoder = RotaryEncoder::with_phase(pin_a, pin_b, DefaultPhase, 0);
+    // EC11 on P0.11/P0.09. Pin order is swapped so clockwise = volume up.
+    // DefaultPhase + 20 ms debounce collapses the extra edges per detent.
+    let pin_a = Input::new(p.P0_09, Pull::Up);
+    let pin_b = Input::new(p.P0_11, Pull::Up);
+    let mut encoder =
+        RotaryEncoder::with_phase(pin_a, pin_b, DefaultPhase, 0).with_debounce(20);
 
     let device_config = DeviceConfig {
         vid: 0x4c4b,
@@ -291,9 +318,6 @@ async fn main(spawner: Spawner) {
     // I2C/display work so a display problem can never prevent the LED from
     // indicating that the MCU booted.
     let led1 = Output::new(p.P0_23, Level::Low, OutputDrive::Standard);
-    let mut led2 = Output::new(p.P0_24, Level::Low, OutputDrive::Standard);
-    led2.set_low();
-    led2.persist();
 
     let mut rgb_data = Output::new(p.P0_26, Level::Low, OutputDrive::Standard);
     rgb_data.set_low();
