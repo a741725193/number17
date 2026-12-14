@@ -1,3 +1,7 @@
+[features]
+default = []
+ec11_debug = []
+
 [package]
 name = "number17"
 version = "0.1.0"
