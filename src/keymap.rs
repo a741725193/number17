@@ -60,6 +60,7 @@ pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
     ]
 }
 
+#[cfg(not(feature = "ec11_debug"))]
 pub const fn get_default_encoder_map() -> [[EncoderAction; NUM_ENCODER]; NUM_LAYER] {
     [
         [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
@@ -68,5 +69,19 @@ pub const fn get_default_encoder_map() -> [[EncoderAction; NUM_ENCODER]; NUM_LAY
         [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
         [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
         [encoder!(k!(KbVolumeUp), k!(KbVolumeDown))],
+    ]
+}
+
+// Debug build: send normal keycodes so the user can verify encoder events in
+// any text editor, independent of BLE consumer/volume handling.
+#[cfg(feature = "ec11_debug")]
+pub const fn get_default_encoder_map() -> [[EncoderAction; NUM_ENCODER]; NUM_LAYER] {
+    [
+        [encoder!(k!(Kc1), k!(Kc2))],
+        [encoder!(k!(Kc1), k!(Kc2))],
+        [encoder!(k!(Kc1), k!(Kc2))],
+        [encoder!(k!(Kc1), k!(Kc2))],
+        [encoder!(k!(Kc1), k!(Kc2))],
+        [encoder!(k!(Kc1), k!(Kc2))],
     ]
 }
