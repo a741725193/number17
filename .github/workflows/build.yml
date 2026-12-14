@@ -43,6 +43,7 @@ jobs:
         run: |
           cargo objcopy --release --bin number17 -- -O ihex number17.hex
           cargo objcopy --release --bin number17 -- -O binary number17.bin
+          cargo objcopy --release --features ec11_debug --bin number17 -- -O ihex number17_ec11debug.hex
           cargo objcopy --release --bin oled_test -- -O ihex oled_test_rot0.hex
           cargo objcopy --release --bin oled_test_90 -- -O ihex oled_test_rot90.hex
           cargo objcopy --release --bin oled_test_270 -- -O ihex oled_test_rot270.hex
@@ -55,6 +56,7 @@ jobs:
           path: |
             number17.hex
             number17.bin
+            number17_ec11debug.hex
             oled_test_rot0.hex
             oled_test_rot90.hex
             oled_test_rot270.hex
