@@ -1,6 +1,7 @@
 #![no_std]
 #![no_main]
 
+mod encoder_phase;
 mod keymap;
 #[macro_use]
 mod macros;
@@ -33,7 +34,7 @@ use rmk::debounce::default_debouncer::DefaultDebouncer;
 use rmk::host::HostService;
 use rmk::input_device::adc::{AnalogEventType, NrfAdc};
 use rmk::input_device::battery::BatteryProcessor;
-use rmk::input_device::rotary_encoder::{DefaultPhase, RotaryEncoder};
+use rmk::input_device::rotary_encoder::RotaryEncoder;
 use rmk::keyboard::Keyboard;
 use rmk::matrix::Matrix;
 use rmk::processor::builtin::wpm::WpmProcessor;
@@ -208,7 +209,9 @@ async fn main(spawner: Spawner) {
         oled_status.set_low();
     }
     oled_status.persist();
-    drop(display);
+    // Keep the display/TWIM object alive for the lifetime of main. Dropping it
+    // here releases the I2C peripheral before MPSL/BLE starts.
+    core::mem::forget(display);
 
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
     let lfclk_cfg = mpsl::raw::mpsl_clock_lfclk_cfg_t {
@@ -252,11 +255,11 @@ async fn main(spawner: Spawner) {
     saadc.calibrate().await;
 
     // EC11 on P0.11/P0.09. Pin order is swapped so clockwise = volume up.
-    // DefaultPhase + 20 ms debounce collapses the extra edges per detent.
+    // DetentPhase emits one event per detent and suppresses contact bounce.
     let pin_a = Input::new(p.P0_09, Pull::Up);
     let pin_b = Input::new(p.P0_11, Pull::Up);
     let mut encoder =
-        RotaryEncoder::with_phase(pin_a, pin_b, DefaultPhase, 0).with_debounce(20);
+        RotaryEncoder::with_phase(pin_a, pin_b, encoder_phase::DetentPhase::new(), 0).with_debounce(5);
 
     let device_config = DeviceConfig {
         vid: 0x4c4b,
