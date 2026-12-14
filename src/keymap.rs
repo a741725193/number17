@@ -15,7 +15,7 @@ pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
             [k!(Kp7),          k!(Kp8),        k!(Kp9),        k!(KpPlus)],
             [k!(Kp4),          k!(Kp5),        k!(Kp6),        a!(No)],
             [k!(Kp1),          k!(Kp2),        k!(Kp3),        k!(KpEnter)],
-            [a!(No),           k!(Kp0),        k!(KpDot),      a!(No)]
+            [a!(No),           k!(User5),      k!(KpDot),      a!(No)]
         ]),
         // Layer 1: function layer (NumLock on the 0 position)
         layer!([
