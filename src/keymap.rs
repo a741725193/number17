@@ -15,15 +15,15 @@ pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
             [k!(Kp7),          k!(Kp8),        k!(Kp9),        k!(KpPlus)],
             [k!(Kp4),          k!(Kp5),        k!(Kp6),        a!(No)],
             [k!(Kp1),          k!(Kp2),        k!(Kp3),        k!(KpEnter)],
-            [a!(No),           user!(5),       k!(KpDot),      a!(No)]
+            [a!(No),           k!(Kp0),        k!(KpDot),      a!(No)]
         ]),
-        // Layer 1: function layer (NumLock on the 0 position)
+        // Layer 1: function layer (BT_CLEAR on the 0 position)
         layer!([
             [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
             [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
             [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
             [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
-            [a!(Transparent), k!(NumLock),     a!(Transparent), a!(Transparent)]
+            [a!(Transparent), user!(5),        a!(Transparent), a!(Transparent)]
         ]),
         // Layer 2: reserved
         layer!([
