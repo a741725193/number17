@@ -43,6 +43,20 @@ pub(crate) static FLASH_OPERATION_FINISHED: Signal<crate::RawMutex, bool> = Sign
 /// Response signal for [`read_user_settings`].
 static USER_SETTINGS_RESPONSE: Signal<crate::RawMutex, Option<UserSettings>> = Signal::new();
 
+/// Staging buffer for macro data sent to the storage task (number17 patch).
+/// Keeping the large macro array out of `FlashOperationMessage` avoids
+/// inflating every async future that holds a flash message.
+#[cfg(feature = "host")]
+static MACRO_DATA_STAGING: embassy_sync::blocking_mutex::Mutex<
+    crate::RawMutex,
+    core::cell::Cell<[u8; MACRO_SPACE_SIZE]>,
+> = embassy_sync::blocking_mutex::Mutex::new(core::cell::Cell::new([0; MACRO_SPACE_SIZE]));
+
+#[cfg(feature = "host")]
+pub(crate) fn stage_macro_data(data: [u8; MACRO_SPACE_SIZE]) {
+    MACRO_DATA_STAGING.lock(|c| c.set(data));
+}
+
 /// Read persisted user settings through the storage task.
 pub async fn read_user_settings() -> Option<UserSettings> {
     USER_SETTINGS_RESPONSE.reset();
@@ -134,7 +148,7 @@ pub(crate) enum FlashOperationMessage {
     // Default layer number
     DefaultLayer(u8),
     #[cfg(feature = "host")]
-    MacroData([u8; MACRO_SPACE_SIZE]),
+    MacroData,
     #[cfg(feature = "host")]
     KeymapKey {
         layer: u8,
@@ -759,7 +773,8 @@ impl<F: AsyncNorFlash, const ROW: usize, const COL: usize, const NUM_LAYER: usiz
                     update_storage_field!(&mut self.flash, &mut self.buffer, LayoutConfig, default_layer)
                 }
                 #[cfg(feature = "host")]
-                FlashOperationMessage::MacroData(data) => {
+                FlashOperationMessage::MacroData => {
+                    let data = MACRO_DATA_STAGING.lock(|c| c.get());
                     self.store_data(StorageKey::MacroData, &StorageData::MacroData(data))
                         .await
                 }

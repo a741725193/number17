@@ -155,7 +155,8 @@ impl<'a> KeyboardContext<'a> {
         #[cfg(feature = "storage")]
         {
             let buf = self.keymap.get_macro_sequences();
-            FLASH_CHANNEL.send(FlashOperationMessage::MacroData(buf)).await;
+            crate::storage::stage_macro_data(buf);
+            FLASH_CHANNEL.send(FlashOperationMessage::MacroData).await;
             info!("Flush macros to storage");
         }
     }
