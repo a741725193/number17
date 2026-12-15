@@ -296,17 +296,10 @@ async fn main(spawner: Spawner) {
 
     show_stage(&mut display, "4").await;
 
-    // OLED status / settings / sleep-timeout support tasks.
-    spawner.spawn(tasks::layer_task().unwrap());
-    spawner.spawn(tasks::battery_task().unwrap());
-    spawner.spawn(tasks::led_task().unwrap());
-    spawner.spawn(tasks::activity_task().unwrap());
-    spawner.spawn(tasks::settings_task().unwrap());
-
-    show_stage(&mut display, "RUN").await;
+    // Diagnostic D2: only display_task + core RMK tasks, no custom
+    // layer/battery/led/activity/settings tasks and no watchdog.
+    show_stage(&mut display, "CORE").await;
     spawner.spawn(tasks::display_task(display).unwrap());
-
-    let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
 
     run_all!(
         matrix,
@@ -315,8 +308,7 @@ async fn main(spawner: Spawner) {
         storage,
         ble_transport,
         batt_proc,
-        keyboard,
-        watchdog_runner
+        keyboard
     )
     .await;
 }
