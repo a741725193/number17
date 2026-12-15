@@ -4,7 +4,7 @@
 
 - Keyboard/product name: `numpad17`; repository: `number17` (public under `a741725193`).
 - MCU: nRF52832, 512 KB flash / 64 KB RAM; DCDC enabled; 32 MHz + 32.768 kHz external crystals.
-- Firmware output files: `numpad17.hex` / `numpad17.bin` (debug: `numpad17_ec11debug.hex`).
+- Firmware output files: `numpad17.hex` / `numpad17.bin` (CI builds only the main `number17` binary).
 - Matrix: 5 rows × 4 columns, COL2ROW; 8 ms debounce.
 - `0` switch at `(4,1)` (2U cap spans `(4,0)`–`(4,1)`); `+` at `(1,3)` (2U tall); `Enter` at `(3,3)` (2U tall); EC11 push electrically `(2,3)`, drawn right of `-`.
 - Power switch on the side: slide down = ON, up = OFF.

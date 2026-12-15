@@ -84,16 +84,15 @@ Hold the top-left `MO(1)` key and press:
 
 ## Build and flash
 
-GitHub Actions builds the firmware; artifacts include:
+GitHub Actions builds the main firmware only; artifacts include:
 
 - `numpad17.hex` / `numpad17.bin` — main firmware
-- `numpad17_ec11debug.hex` — EC11 debug firmware (encoder outputs `1` / `2`)
-- `oled_test_rot*.hex`, `ec11_test.hex` — bring-up test firmware
+- `number17` — ELF file for size/stack inspection
 
 Flash `numpad17.hex` over SWD with J-Link. Local build command (CI uses `thumbv7em-none-eabihf`):
 
 ```bash
-cargo build --release
+cargo build --release --bin number17
 cargo objcopy --release --bin number17 -- -O ihex numpad17.hex
 ```
 

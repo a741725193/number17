@@ -194,7 +194,6 @@ Notes:
 - GitHub repository: <https://github.com/a741725193/number17>
 - Firmware files:
   - Main firmware: **`numpad17.hex`** / `numpad17.bin`
-  - EC11 debug firmware: `numpad17_ec11debug.hex` (keys output `1` / `2` for testing the encoder)
 - Flashing method: Use a **J-Link OB** or **J-Link V9 / V10** probe to flash `numpad17.hex` to the nRF52832 via SWD.
 - Flashing header: Located **next to the `0` key**; it is a **4-pin, 2.54 mm pitch** through-hole header.
   - From bottom to top: **GND, SWCLK, SWDIO, VCC**.
