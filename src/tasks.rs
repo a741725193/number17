@@ -54,7 +54,7 @@ pub async fn led_task() -> ! {
     let mut sub = LedIndicatorEvent::subscriber();
     loop {
         let event = sub.next_event().await;
-        NUM_LOCK.store(event.0.num_lock, Ordering::Relaxed);
+        NUM_LOCK.store(event.0.num_lock(), Ordering::Relaxed);
         let _ = UI_EVENTS.try_send(UiEvent::Redraw);
     }
 }
