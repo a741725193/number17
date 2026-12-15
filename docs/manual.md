@@ -173,7 +173,7 @@
 
 1. 用电脑浏览器（推荐 **Chrome / Edge**，需要支持 WebHID）打开：  
    **<https://vial.rocks/>**  
-   注意：使用 Vial 网页版时，需要在浏览器设置中开启 **硬件加速**（Hardware Acceleration），否则可能无法连接键盘或无法正常识别设备。
+   注意：使用 Vial 网页版时，需要在浏览器设置中开启 **硬件加速**（Hardware Acceleration），否则可能无法正常打开 Vial 页面。
 2. 键盘通过蓝牙连接电脑后，打开键盘侧面电池开关（拨到下侧）；
 3. 点击页面上的 **Connect / 连接**，选择 **numpad17**；
 4. 进入后可以可视化改键：
