@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>numpad17 使用说明书</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f3f5f7; color: #1f2328; font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; line-height: 1.7; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 28px 60px; background: #fff; box-shadow: 0 2px 18px #00000012; }
+  h1 { margin-top: 0; font-size: 30px; border-bottom: 2px solid #d0d7de; padding-bottom: 12px; }
+  h2 { margin-top: 34px; font-size: 23px; border-bottom: 1px solid #d8dee4; padding-bottom: 6px; }
+  h3 { margin-top: 24px; font-size: 18px; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0 18px; font-size: 14px; }
+  th, td { border: 1px solid #d0d7de; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; white-space: nowrap; }
+  code { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
+  pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 8px; padding: 14px 16px; overflow: auto; line-height: 1.35; }
+  pre code { background: none; border: 0; padding: 0; }
+  blockquote { margin: 14px 0; padding: 8px 16px; color: #57606a; border-left: 4px solid #d0d7de; background: #f6f8fa; }
+  img { max-width: 100%; height: auto; display: block; margin: 18px auto; border: 1px solid #d8dee4; border-radius: 8px; }
+  a { color: #0969da; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  hr { border: 0; border-top: 1px solid #d8dee4; margin: 28px 0; }
+  @media print {
+    body { background: #fff; }
+    main { box-shadow: none; max-width: none; padding: 0; }
+    h2 { break-after: avoid; }
+    table, pre, img { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>numpad17 使用说明书</h1>
+<blockquote>
+<p>产品名称：<strong>numpad17</strong><br />
+硬件：nRF52832 蓝牙双模数字小键盘，17 个数字键 + EC11 旋钮（带按下）+ 0.91 英寸 OLED 状态屏<br />
+连接方式：BLE（低功耗蓝牙），支持 3 个蓝牙通道（BT0 / BT1 / BT2）<br />
+工程仓库：<a href="https://github.com/a741725193/number17">https://github.com/a741725193/number17</a></p>
+</blockquote>
+<hr />
+<h2>1. 开关与供电</h2>
+<ul>
+<li><strong>电池开关在键盘侧面</strong>：</li>
+<li>拨动到<strong>下侧</strong> = <strong>打开（ON）</strong></li>
+<li>拨动到<strong>上侧</strong> = <strong>关闭（OFF）</strong></li>
+<li>电池：3.7V 锂离子电池（满电约 4.2V）。</li>
+<li>开机后：</li>
+<li>OLED 屏幕点亮并显示状态页；</li>
+<li><strong>LED1</strong> 快速闪烁约 5 秒（提示上电启动），之后熄灭；</li>
+<li>LED2 不使用，保持熄灭。</li>
+</ul>
+<hr />
+<h2>2. 按键图示</h2>
+<p><img alt="numpad17 L0 / L1 按键图示" src="manual_keymap.svg" /></p>
+<blockquote>
+<p>也可以直接打开 <a href="manual_keymap.svg">manual_keymap.svg</a> 查看大图。</p>
+</blockquote>
+<hr />
+<h2>3. 按键功能</h2>
+<h3>3.1 L0 基础层（默认）</h3>
+<table>
+<thead>
+<tr>
+<th>物理按键</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左上角 <code>MO(1)</code></td>
+<td>按住进入 L1 功能层，松开回到 L0</td>
+</tr>
+<tr>
+<td><code>/</code>、<code>*</code>、<code>-</code></td>
+<td>小键盘除、乘、减（<code>KpSlash</code> / <code>KpAsterisk</code> / <code>KpMinus</code>）</td>
+</tr>
+<tr>
+<td><code>7</code>、<code>8</code>、<code>9</code>、<code>+</code></td>
+<td>小键盘 7 / 8 / 9 / 加</td>
+</tr>
+<tr>
+<td><code>4</code>、<code>5</code>、<code>6</code></td>
+<td>小键盘 4 / 5 / 6</td>
+</tr>
+<tr>
+<td><code>1</code>、<code>2</code>、<code>3</code>、<code>Enter</code></td>
+<td>小键盘 1 / 2 / 3 / 回车</td>
+</tr>
+<tr>
+<td><code>0</code>（2U 宽）</td>
+<td>数字 <code>0</code>（<code>Kp0</code>）</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>小数点（<code>KpDot</code>）</td>
+</tr>
+<tr>
+<td>EC11 旋转</td>
+<td>顺时针音量加，逆时针音量减</td>
+</tr>
+<tr>
+<td>EC11 按下</td>
+<td>L0 无功能</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>需要输入数字时请确认电脑的 NumLock 已开启，否则小键盘会被系统识别为方向/导航键。</p>
+</blockquote>
+<h3>3.2 L1 功能层（按住左上角 <code>MO(1)</code> 不放）</h3>
+<table>
+<thead>
+<tr>
+<th>位置（对应 L0 键位）</th>
+<th>功能</th>
+<th>Vial / RMK 键值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 上方 <code>/</code></td>
+<td>上一首</td>
+<td><code>MediaPrevTrack</code></td>
+</tr>
+<tr>
+<td>9 上方 <code>*</code></td>
+<td>下一首</td>
+<td><code>MediaNextTrack</code></td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>播放 / 暂停</td>
+<td><code>MediaPlayPause</code></td>
+</tr>
+<tr>
+<td>EC11 按下</td>
+<td>静音</td>
+<td><code>AudioMute</code></td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td>NumLock</td>
+<td><code>NumLock</code></td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td>Tab</td>
+<td><code>Tab</code></td>
+</tr>
+<tr>
+<td><code>9</code></td>
+<td>Delete</td>
+<td><code>Delete</code></td>
+</tr>
+<tr>
+<td><code>+</code>（2U 高）</td>
+<td>Backspace</td>
+<td><code>Backspace</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>打开计算器</td>
+<td><code>Calculator</code></td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>打开此电脑 / 文件资源管理器</td>
+<td><code>MyComputer</code></td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>静音</td>
+<td><code>AudioMute</code></td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>切换蓝牙通道 0</td>
+<td><code>BT0</code>（<code>user!(0)</code>）</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>切换蓝牙通道 1</td>
+<td><code>BT1</code>（<code>user!(1)</code>）</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>切换蓝牙通道 2</td>
+<td><code>BT2</code>（<code>user!(2)</code>）</td>
+</tr>
+<tr>
+<td><code>Enter</code>（2U 高）</td>
+<td>清除当前蓝牙通道配对</td>
+<td><code>BT_CLEAR</code>（<code>user!(5)</code>）</td>
+</tr>
+<tr>
+<td><code>0</code>（2U 宽）</td>
+<td>循环 OLED 熄屏时间</td>
+<td><code>OLED_TIME</code>（<code>user!(7)</code>）</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>循环睡眠时间</td>
+<td><code>SLEEP_TIME</code>（<code>user!(6)</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>未列出的 L1 位置为透传（例如 <code>L1 + 4</code> 仍然发送数字 4）。</p>
+<hr />
+<h2>4. OLED 屏幕显示含义</h2>
+<p>屏幕为 0.91 英寸 128×32 SSD1306，竖直安装，逻辑画布 32×128。正式状态页从上到下：</p>
+<pre><code>        BT
+      CONN / ADV / OFF
+       0   1   2
+      ─   ─   ─
+         L0
+       ─────
+        82%
+       ─────
+       SLEEP
+         1h
+       OLED
+        10m
+         ▲
+  ─────────────
+      NLOCK
+  ─────────────
+</code></pre>
+<h3>4.1 顶部蓝牙区域</h3>
+<table>
+<thead>
+<tr>
+<th>显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BT</code></td>
+<td>蓝牙状态区标题</td>
+</tr>
+<tr>
+<td><code>CONN</code></td>
+<td>当前通道已连接主机（Connected）</td>
+</tr>
+<tr>
+<td><code>ADV</code></td>
+<td>当前通道正在广播，等待主机连接（Advertising）</td>
+</tr>
+<tr>
+<td><code>OFF</code></td>
+<td>蓝牙未连接/未广播（未连接、切换通道瞬间或睡眠中）</td>
+</tr>
+<tr>
+<td><code>0</code> <code>1</code> <code>2</code></td>
+<td>三个蓝牙通道，分别对应 BT0 / BT1 / BT2</td>
+</tr>
+<tr>
+<td>数字带反色方块</td>
+<td>当前正在使用的蓝牙通道</td>
+</tr>
+<tr>
+<td>数字下方有一条横线</td>
+<td>该通道已配对/保存过主机（bonded）；其他非当前通道有配对也会显示横线</td>
+</tr>
+<tr>
+<td>数字下方没有横线</td>
+<td>该通道尚未配对</td>
+</tr>
+</tbody>
+</table>
+<p>例如当前在通道 0、通道 0 和 1 已配对：<code>0</code> 显示反色方块且下方有横线，<code>1</code> 下方也有横线，<code>2</code> 没有。</p>
+<h3>4.2 层 / 电量</h3>
+<table>
+<thead>
+<tr>
+<th>显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>L0</code> ~ <code>L5</code></td>
+<td>当前激活的层（默认为 L0，按住 MO(1) 时为 L1）</td>
+</tr>
+<tr>
+<td><code>L0</code> 下方横线</td>
+<td>层显示分隔线</td>
+</tr>
+<tr>
+<td><code>82%</code></td>
+<td>电池剩余电量百分比；首次采样前显示 <code>--%</code></td>
+</tr>
+<tr>
+<td><code>82%</code> 下方横线</td>
+<td>电量显示分隔线</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3 时间设置</h3>
+<table>
+<thead>
+<tr>
+<th>显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SLEEP</code> + <code>1h</code> ~ <code>9h</code></td>
+<td>空闲自动睡眠时间，默认 <code>1h</code>（1 小时），按 <code>L1 + .</code> 每次 +1 小时循环</td>
+</tr>
+<tr>
+<td><code>OLED</code> + <code>1m</code> / <code>10m</code> / … / <code>90m</code></td>
+<td>空闲自动熄屏时间，默认 <code>10m</code>（10 分钟），按 <code>L1 + 0</code> 循环切换</td>
+</tr>
+<tr>
+<td>数值反色约 1.5 秒</td>
+<td>刚通过 <code>SLEEP_TIME</code> / <code>OLED_TIME</code> 修改了对应设置，随后自动保存到键盘</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 底部 NLOCK</h3>
+<table>
+<thead>
+<tr>
+<th>显示</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NLOCK</code> 普通显示（上下有横线）</td>
+<td>主机当前 <strong>未锁定 NumLock</strong></td>
+</tr>
+<tr>
+<td><code>NLOCK</code> 整条反色（黑字白底）</td>
+<td>主机当前 <strong>已锁定 NumLock</strong>（跟随电脑 NumLock 状态）</td>
+</tr>
+</tbody>
+</table>
+<h3>4.5 熄屏与唤醒逻辑</h3>
+<ul>
+<li>任意按键或 EC11 旋转/按下都算活动，会<strong>点亮屏幕并重置两个计时器</strong>。</li>
+<li>最后一次活动后超过 <code>OLED_TIME</code>（默认 10 分钟）：OLED 发熄屏命令，屏幕变黑（键盘和蓝牙仍然工作）。</li>
+<li>熄屏状态下按下的<strong>第一个按键会正常发送键值</strong>，同时屏幕重新点亮并重新计时。</li>
+<li>超过 <code>SLEEP_TIME</code>（默认 1 小时）无操作：键盘进入睡眠，OLED 熄灭；按任意键唤醒并亮屏。</li>
+<li>未连接主机时，广播持续 <strong>10 分钟</strong>；10 分钟内没有主机连接会自动停止广播并进入睡眠，按任意键可重新唤醒广播。</li>
+</ul>
+<hr />
+<h2>5. 特殊键值说明（Vial 自定义键）</h2>
+<p>以下键值在 Vial 的 <strong>CUSTOM / 自定义</strong> 区域可见，可自由绑定到 L1 或任意层：</p>
+<table>
+<thead>
+<tr>
+<th>显示名</th>
+<th>键值编号</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BT0</code></td>
+<td><code>user!(0)</code></td>
+<td>切换到蓝牙通道 0</td>
+</tr>
+<tr>
+<td><code>BT1</code></td>
+<td><code>user!(1)</code></td>
+<td>切换到蓝牙通道 1</td>
+</tr>
+<tr>
+<td><code>BT2</code></td>
+<td><code>user!(2)</code></td>
+<td>切换到蓝牙通道 2</td>
+</tr>
+<tr>
+<td><code>BT_NEXT</code></td>
+<td><code>user!(3)</code></td>
+<td>切换到下一个蓝牙通道</td>
+</tr>
+<tr>
+<td><code>BT_PREV</code></td>
+<td><code>user!(4)</code></td>
+<td>切换到上一个蓝牙通道</td>
+</tr>
+<tr>
+<td><code>BT_CLEAR</code></td>
+<td><code>user!(5)</code></td>
+<td>清除当前蓝牙通道配对并重新广播（电脑端需重新配对）</td>
+</tr>
+<tr>
+<td><code>SLEEP_TIME</code></td>
+<td><code>user!(6)</code></td>
+<td>循环切换睡眠时间：1–9 小时（默认 1h）</td>
+</tr>
+<tr>
+<td><code>OLED_TIME</code></td>
+<td><code>user!(7)</code></td>
+<td>循环切换熄屏时间：1 / 10 / 20 / … / 90 分钟（默认 10m）</td>
+</tr>
+</tbody>
+</table>
+<p>说明：</p>
+<ul>
+<li><code>BT0/BT1/BT2</code> 可以直接切换到对应通道；切换后如果该通道没有配对，会处于 <code>ADV</code> 广播状态等待主机连接。</li>
+<li><code>BT_CLEAR</code> 会清除当前通道已保存的配对信息；清除后 OLED 中该通道下方的横线消失，需要重新在系统蓝牙里配对。</li>
+<li><code>SLEEP_TIME</code> 和 <code>OLED_TIME</code> 修改后立即生效并<strong>掉电保存</strong>，下次上电仍保持上次设置。</li>
+<li>当前默认的 BT_NEXT / BT_PREV 没有占用 L1 物理键位，可以在 Vial 里按需绑定。</li>
+</ul>
+<hr />
+<h2>6. 改键与配置（Vial）</h2>
+<h3>网页改键（推荐）</h3>
+<ol>
+<li>用电脑浏览器（推荐 <strong>Chrome / Edge</strong>，需要支持 WebHID）打开：<br />
+<strong><a href="https://vial.rocks/">https://vial.rocks/</a></strong></li>
+<li>键盘通过蓝牙连接电脑后，打开键盘侧面电池开关（拨到下侧）；</li>
+<li>点击页面上的 <strong>Connect / 连接</strong>，选择 <strong>numpad17</strong>；</li>
+<li>进入后可以可视化改键：
+   - 编辑各层（L0 / L1 …）按键；
+   - 配置 Vial 自定义键（<code>BT0</code> / <code>SLEEP_TIME</code> / <code>OLED_TIME</code> 等）；
+   - 配置宏（Macros）、Tap Dance、Combo、Fork（按键覆盖）等；
+   - 修改会自动保存到键盘。</li>
+<li>如果网页无法连接或提示需要解锁，可以下载桌面版 Vial 使用：<br />
+<a href="https://github.com/vial-kb/vial-gui/releases">https://github.com/vial-kb/vial-gui/releases</a></li>
+</ol>
+<blockquote>
+<p>注意：刷写新的固件版本后，键盘内保存的改键/设置可能会被复位为默认值，需要重新在 Vial 里配置。</p>
+</blockquote>
+<hr />
+<h2>7. 固件与烧录</h2>
+<ul>
+<li>仓库：<a href="https://github.com/a741725193/number17">https://github.com/a741725193/number17</a></li>
+<li>固件由 GitHub Actions 自动编译：</li>
+<li>正式固件：<strong><code>numpad17.hex</code></strong> / <code>numpad17.bin</code></li>
+<li>EC11 调试固件：<code>numpad17_ec11debug.hex</code>（按键输出 <code>1</code> / <code>2</code> 用于测试编码器）</li>
+<li>烧录方式：SWD（J-Link）烧录 <code>numpad17.hex</code> 到 nRF52832。</li>
+<li>当前配置：</li>
+<li>6 层键图（L0 基础，L1 功能，L2–L5 预留）</li>
+<li>3 个蓝牙通道</li>
+<li>矩阵防抖 8 ms</li>
+<li>宏空间 256 字节，Tap Dance 16 个，Fork 4 条</li>
+<li>广播超时 10 分钟，睡眠/熄屏时间可调并掉电保存</li>
+</ul>
+<hr />
+<h2>8. 常见问题</h2>
+<p><strong>Q1：打开开关后屏幕不亮？</strong><br />
+确认侧面电池开关拨到<strong>下侧</strong>（ON）且电池有电；按任意键看是否只是自动熄屏；检查充电/电池电压。</p>
+<p><strong>Q2：电脑搜不到 numpad17？</strong><br />
+按任意键唤醒键盘；如果键盘处于睡眠/广播超时状态，按任意键后会重新广播。也可以按 <code>L1 + 1/2/3</code> 切换通道后再搜索。</p>
+<p><strong>Q3：按键没反应？</strong><br />
+确认电脑已通过蓝牙连接 numpad17；确认系统 NumLock 状态；按 <code>L1 + 7</code> 切换 NumLock，看屏幕底部 <code>NLOCK</code> 是否变化。</p>
+<p><strong>Q4：如何解绑/清除电脑配对？</strong><br />
+按住 <code>MO(1)</code> 再按 <code>Enter</code>（<code>BT_CLEAR</code>），当前通道下方横线会消失；随后在电脑蓝牙设置里删除旧设备并重新配对。</p>
+<p><strong>Q5：如何调节熄屏/睡眠时间？</strong><br />
+按住 <code>MO(1)</code> 再按 <code>0</code>（OLED_TIME）或 <code>.</code>（SLEEP_TIME），屏幕上对应数值反色约 1.5 秒，即表示已经切换并保存。</p>
+<p><strong>Q6：屏幕黑了但按键还能用？</strong><br />
+说明只是到达 <code>OLED_TIME</code> 自动熄屏，按任意键会立即点亮；属于正常省电逻辑。</p>
+<p><strong>Q7：旋钮方向反了或一次跳很多？</strong><br />
+固件已按顺时针音量加配置；如果仍异常，请刷写最新版固件并确认 EC11 焊接/引脚。</p>
+<p><strong>Q8：蓝牙未连接多久会停止广播？</strong><br />
+广播 10 分钟没有主机连接后会自动睡眠；按任意键唤醒。</p>
+</main>
+</body>
+</html>

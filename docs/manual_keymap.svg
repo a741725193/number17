@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500">
+  <style>
+    .bg { fill: #ffffff; }
+    .key { fill: #f6f8fa; stroke: #57606a; stroke-width: 2; rx: 8; }
+    .key2u { fill: #eef2f6; stroke: #57606a; stroke-width: 2; rx: 8; }
+    .fn { fill: #e7f5ff; stroke: #1971c2; stroke-width: 2; rx: 8; }
+    .ec11 { fill: #fff4e6; stroke: #e8590c; stroke-width: 2; rx: 8; }
+    .big { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .mid { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .tight { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .hint { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 10px; fill: #4b5563; text-anchor: middle; }
+    .title { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .sub { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 11px; fill: #4b5563; text-anchor: middle; }
+    .note { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; font-size: 11px; fill: #374151; text-anchor: middle; }
+  </style>
+
+  <rect x="0" y="0" width="940" height="500" class="bg"/>
+
+  <!-- ================= L0 panel ================= -->
+  <text x="217" y="26" class="title">L0 基础层（默认数字键盘）</text>
+  <text x="217" y="44" class="sub">直接按键即可；左上角 MO(1) 按住进入 L1 功能层</text>
+
+  <!-- ROW0 -->
+  <rect x="30" y="65" width="70" height="62" class="key"/>
+  <text x="65" y="92" class="big">MO(1)</text>
+  <text x="65" y="110" class="hint">按住 → L1</text>
+
+  <rect x="106" y="65" width="70" height="62" class="key"/>
+  <text x="141" y="101" class="big">/</text>
+
+  <rect x="182" y="65" width="70" height="62" class="key"/>
+  <text x="217" y="101" class="big">*</text>
+
+  <rect x="258" y="65" width="70" height="62" class="key"/>
+  <text x="293" y="101" class="big">-</text>
+
+  <rect x="334" y="65" width="70" height="62" class="ec11"/>
+  <text x="369" y="90" class="big">EC11</text>
+  <text x="369" y="106" class="hint">按下（无功能）</text>
+
+  <!-- ROW1 -->
+  <rect x="30" y="135" width="70" height="62" class="key"/>
+  <text x="65" y="171" class="big">7</text>
+  <rect x="106" y="135" width="70" height="62" class="key"/>
+  <text x="141" y="171" class="big">8</text>
+  <rect x="182" y="135" width="70" height="62" class="key"/>
+  <text x="217" y="171" class="big">9</text>
+
+  <rect x="258" y="135" width="70" height="132" class="key2u"/>
+  <text x="293" y="196" class="big">+</text>
+  <text x="293" y="213" class="hint">2U 高</text>
+
+  <!-- ROW2 -->
+  <rect x="30" y="205" width="70" height="62" class="key"/>
+  <text x="65" y="241" class="big">4</text>
+  <rect x="106" y="205" width="70" height="62" class="key"/>
+  <text x="141" y="241" class="big">5</text>
+  <rect x="182" y="205" width="70" height="62" class="key"/>
+  <text x="217" y="241" class="big">6</text>
+
+  <!-- ROW3 -->
+  <rect x="30" y="275" width="70" height="62" class="key"/>
+  <text x="65" y="311" class="big">1</text>
+  <rect x="106" y="275" width="70" height="62" class="key"/>
+  <text x="141" y="311" class="big">2</text>
+  <rect x="182" y="275" width="70" height="62" class="key"/>
+  <text x="217" y="311" class="big">3</text>
+
+  <rect x="258" y="275" width="70" height="132" class="key2u"/>
+  <text x="293" y="336" class="big">Enter</text>
+  <text x="293" y="353" class="hint">2U 高</text>
+
+  <!-- ROW4 -->
+  <rect x="30" y="345" width="146" height="62" class="key2u"/>
+  <text x="103" y="374" class="big">0</text>
+  <text x="103" y="391" class="hint">2U 宽</text>
+
+  <rect x="182" y="345" width="70" height="62" class="key"/>
+  <text x="217" y="381" class="big">.</text>
+
+  <text x="217" y="438" class="note">EC11 旋转：音量 + / −  ·  按住左上角 MO(1) 进入 L1</text>
+  <text x="217" y="458" class="note">2U 键位置：+（右上高键）、Enter（右下高键）、0（左下宽键）</text>
+
+  <!-- ================= L1 panel ================= -->
+  <text x="702" y="26" class="title">L1 功能层（按住 MO(1) 不放）</text>
+  <text x="702" y="44" class="sub">按住左上角 MO(1)，再按下面这些键；松开 MO(1) 回到 L0</text>
+
+  <!-- ROW0 -->
+  <rect x="515" y="65" width="70" height="62" class="key"/>
+  <text x="550" y="92" class="big">MO(1)</text>
+  <text x="550" y="110" class="hint">松开回 L0</text>
+
+  <rect x="591" y="65" width="70" height="62" class="fn"/>
+  <text x="626" y="92" class="big">上一首</text>
+  <text x="626" y="110" class="hint">8 上方 /</text>
+
+  <rect x="667" y="65" width="70" height="62" class="fn"/>
+  <text x="702" y="92" class="big">下一首</text>
+  <text x="702" y="110" class="hint">9 上方 *</text>
+
+  <rect x="743" y="65" width="70" height="62" class="fn"/>
+  <text x="778" y="92" class="mid">播放/暂停</text>
+  <text x="778" y="110" class="hint">- 键</text>
+
+  <rect x="819" y="65" width="70" height="62" class="ec11"/>
+  <text x="854" y="92" class="big">MUTE</text>
+  <text x="854" y="110" class="hint">EC11 按下</text>
+
+  <!-- ROW1 -->
+  <rect x="515" y="135" width="70" height="62" class="fn"/>
+  <text x="550" y="160" class="mid">NumLock</text>
+  <text x="550" y="177" class="hint">7 位置</text>
+
+  <rect x="591" y="135" width="70" height="62" class="fn"/>
+  <text x="626" y="171" class="big">Tab</text>
+
+  <rect x="667" y="135" width="70" height="62" class="fn"/>
+  <text x="702" y="171" class="big">Delete</text>
+
+  <rect x="743" y="135" width="70" height="132" class="fn"/>
+  <text x="778" y="196" class="tight">Backspace</text>
+  <text x="778" y="213" class="hint">+ 位置 / 2U</text>
+
+  <!-- ROW2 -->
+  <rect x="515" y="205" width="70" height="62" class="fn"/>
+  <text x="550" y="230" class="big">计算器</text>
+  <text x="550" y="247" class="hint">Calculator</text>
+
+  <rect x="591" y="205" width="70" height="62" class="fn"/>
+  <text x="626" y="230" class="big">此电脑</text>
+  <text x="626" y="247" class="hint">MyComputer</text>
+
+  <rect x="667" y="205" width="70" height="62" class="fn"/>
+  <text x="702" y="241" class="big">MUTE</text>
+
+  <!-- ROW3 -->
+  <rect x="515" y="275" width="70" height="62" class="fn"/>
+  <text x="550" y="301" class="big">BT0</text>
+  <text x="550" y="318" class="hint">蓝牙通道 0</text>
+
+  <rect x="591" y="275" width="70" height="62" class="fn"/>
+  <text x="626" y="301" class="big">BT1</text>
+  <text x="626" y="318" class="hint">蓝牙通道 1</text>
+
+  <rect x="667" y="275" width="70" height="62" class="fn"/>
+  <text x="702" y="301" class="big">BT2</text>
+  <text x="702" y="318" class="hint">蓝牙通道 2</text>
+
+  <rect x="743" y="275" width="70" height="132" class="fn"/>
+  <text x="778" y="331" class="tight">BT_CLEAR</text>
+  <text x="778" y="348" class="hint">清除当前通道配对</text>
+
+  <!-- ROW4 -->
+  <rect x="515" y="345" width="146" height="62" class="fn"/>
+  <text x="588" y="374" class="mid">OLED_TIME</text>
+  <text x="588" y="391" class="hint">1–90 分钟循环（0 位置）</text>
+
+  <rect x="667" y="345" width="70" height="62" class="fn"/>
+  <text x="702" y="368" class="tight">SLEEP_TIME</text>
+  <text x="702" y="385" class="hint">1–9 小时</text>
+
+  <text x="702" y="438" class="note">未列出的 L1 键为透传：例如 L1+4 会发送 4；L1+Enter = BT_CLEAR</text>
+  <text x="702" y="458" class="note">按 OLED_TIME / SLEEP_TIME 时数值会反色约 1.5 秒，并自动保存</text>
+</svg>
