@@ -2,8 +2,7 @@
 
 > 产品名称：**numpad17**  
 > 硬件：nRF52832 蓝牙双模数字小键盘，17 个数字键 + EC11 旋钮（带按下）+ 0.91 英寸 OLED 状态屏  
-> 连接方式：BLE（低功耗蓝牙），支持 3 个蓝牙通道（BT0 / BT1 / BT2）  
-> 工程仓库：<https://github.com/a741725193/number17>
+> 连接方式：BLE（低功耗蓝牙），支持 3 个蓝牙通道（BT0 / BT1 / BT2）
 
 ---
 
@@ -190,8 +189,7 @@
 
 ## 7. 固件与烧录
 
-- 仓库：<https://github.com/a741725193/number17>
-- 固件由 GitHub Actions 自动编译：
+- 固件文件：
   - 正式固件：**`numpad17.hex`** / `numpad17.bin`
   - EC11 调试固件：`numpad17_ec11debug.hex`（按键输出 `1` / `2` 用于测试编码器）
 - 烧录方式：SWD（J-Link）烧录 `numpad17.hex` 到 nRF52832。
