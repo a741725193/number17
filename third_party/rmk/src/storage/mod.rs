@@ -34,6 +34,7 @@ use crate::{BUILD_HASH, config};
 pub struct UserSettings {
     pub sleep_hours: u8,
     pub oled_minutes: u8,
+    pub debounce_ms: u8,
 }
 
 /// Signal to synchronize the flash operation status, usually used outside of the flash task.

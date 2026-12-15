@@ -1,7 +1,6 @@
 use embassy_time::Instant;
 
-use super::{DebounceState, DebouncerTrait};
-use crate::DEBOUNCE_THRESHOLD;
+use super::{DebounceState, DebouncerTrait, debounce_threshold_ms};
 use crate::matrix::KeyState;
 
 /// Fast per-key debouncer.
@@ -38,7 +37,7 @@ impl<const ROW: usize, const COL: usize> DebouncerTrait<ROW, COL> for FastDeboun
         let debouncing = self.debouncing[col_idx][row_idx];
         if debouncing {
             // Current key is in debouncing state
-            if self.last_ms.elapsed().as_millis() as u16 > DEBOUNCE_THRESHOLD {
+            if self.last_ms.elapsed().as_millis() as u16 > debounce_threshold_ms() {
                 // If the elapsed time > DEBOUNCE_THRESHOLD, reset
                 self.debouncing[col_idx][row_idx] = false;
                 DebounceState::Ignored

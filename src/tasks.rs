@@ -17,8 +17,8 @@ use ssd1306::Ssd1306Async;
 
 use crate::oled_ui::{self, FOCUS_NONE, FOCUS_OLED, FOCUS_SLEEP, OledDisplay, UiSnapshot};
 use crate::ui_state::{
-    BATTERY, LAYER, NUM_LOCK, OLED_MINUTES, SLEEP_HOURS, UI_EVENTS, UiEvent, next_oled_minutes, next_sleep_hours,
-    valid_oled_minutes, valid_sleep_hours,
+    BATTERY, DEBOUNCE_MS, DEFAULT_DEBOUNCE_MS, LAYER, NUM_LOCK, OLED_MINUTES, SLEEP_HOURS, UI_EVENTS, UiEvent,
+    next_debounce_ms, next_oled_minutes, next_sleep_hours, valid_debounce_ms, valid_oled_minutes, valid_sleep_hours,
 };
 
 static SETTINGS_CHANGE: Signal<rmk::RawMutex, UserSettings> = Signal::new();
@@ -73,6 +73,7 @@ pub async fn settings_task() -> ! {
     // Load persisted settings (defaults if nothing valid is stored yet).
     let mut sleep_hours = crate::ui_state::DEFAULT_SLEEP_HOURS;
     let mut oled_minutes = crate::ui_state::DEFAULT_OLED_MINUTES;
+    let mut debounce_ms = DEFAULT_DEBOUNCE_MS;
     if let Some(saved) = read_user_settings().await {
         if valid_sleep_hours(saved.sleep_hours) {
             sleep_hours = saved.sleep_hours;
@@ -80,9 +81,14 @@ pub async fn settings_task() -> ! {
         if valid_oled_minutes(saved.oled_minutes) {
             oled_minutes = saved.oled_minutes;
         }
+        if valid_debounce_ms(saved.debounce_ms) {
+            debounce_ms = saved.debounce_ms;
+        }
     }
     SLEEP_HOURS.store(sleep_hours, Ordering::Relaxed);
     OLED_MINUTES.store(oled_minutes, Ordering::Relaxed);
+    DEBOUNCE_MS.store(debounce_ms, Ordering::Relaxed);
+    rmk::debounce::set_debounce_threshold_ms(debounce_ms as u16);
     ble::set_sleep_timeout_seconds(sleep_hours as u32 * 3600);
     let _ = UI_EVENTS.try_send(UiEvent::Redraw);
 
@@ -101,6 +107,7 @@ pub async fn settings_task() -> ! {
                         SETTINGS_CHANGE.signal(UserSettings {
                             sleep_hours: next,
                             oled_minutes: OLED_MINUTES.load(Ordering::Relaxed),
+                            debounce_ms: DEBOUNCE_MS.load(Ordering::Relaxed),
                         });
                         let _ = UI_EVENTS.try_send(UiEvent::FocusSleep);
                     }
@@ -110,8 +117,19 @@ pub async fn settings_task() -> ! {
                         SETTINGS_CHANGE.signal(UserSettings {
                             sleep_hours: SLEEP_HOURS.load(Ordering::Relaxed),
                             oled_minutes: next,
+                            debounce_ms: DEBOUNCE_MS.load(Ordering::Relaxed),
                         });
                         let _ = UI_EVENTS.try_send(UiEvent::FocusOled);
+                    }
+                    Action::User(8) => {
+                        let next = next_debounce_ms(DEBOUNCE_MS.load(Ordering::Relaxed));
+                        DEBOUNCE_MS.store(next, Ordering::Relaxed);
+                        rmk::debounce::set_debounce_threshold_ms(next as u16);
+                        SETTINGS_CHANGE.signal(UserSettings {
+                            sleep_hours: SLEEP_HOURS.load(Ordering::Relaxed),
+                            oled_minutes: OLED_MINUTES.load(Ordering::Relaxed),
+                            debounce_ms: next,
+                        });
                     }
                     _ => {}
                 }

@@ -2,8 +2,7 @@ use core::num::NonZeroU16;
 
 use embassy_time::Instant;
 
-use super::{DebounceState, DebouncerTrait};
-use crate::DEBOUNCE_THRESHOLD;
+use super::{DebounceState, DebouncerTrait, debounce_threshold_ms};
 use crate::matrix::KeyState;
 
 /// Tracks the debounce state of a single key.
@@ -74,7 +73,7 @@ impl<const ROW: usize, const COL: usize> DebouncerTrait<ROW, COL> for DefaultDeb
                 // Calculate elapsed time, then check the debouncing state
                 let elapsed = now.get().wrapping_sub(start_time.get());
 
-                if elapsed >= DEBOUNCE_THRESHOLD {
+                if elapsed >= debounce_threshold_ms() {
                     *counter = DebounceCounter::Idle;
                     DebounceState::Debounced
                 } else {

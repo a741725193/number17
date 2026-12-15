@@ -43,6 +43,11 @@
             "name": "OLED_TIME",
             "title": "OLED timeout: cycle 1/10/20/.../90 minutes",
             "shortName": "OLED\nTIME"
+        },
+        {
+            "name": "DEBOUNCE_TIME",
+            "title": "Debounce time: cycle 2-15 ms",
+            "shortName": "DEB\nTIME"
         }
     ],
     "matrix": {
