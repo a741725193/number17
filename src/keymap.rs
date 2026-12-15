@@ -17,13 +17,13 @@ pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
             [k!(Kp1),          k!(Kp2),        k!(Kp3),        k!(KpEnter)],
             [a!(No),           k!(Kp0),        k!(KpDot),      a!(No)]
         ]),
-        // Layer 1: function layer (BT_CLEAR on the 0 position)
+        // Layer 1: function layer
         layer!([
-            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
-            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
-            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
-            [a!(Transparent), a!(Transparent), a!(Transparent), a!(Transparent)],
-            [a!(Transparent), user!(5),        a!(Transparent), a!(Transparent)]
+            [a!(Transparent), k!(MediaPrevTrack), k!(MediaNextTrack), k!(MediaPlayPause)],
+            [k!(NumLock),     k!(Tab),            k!(Delete),          k!(Backspace)],
+            [k!(Calculator),  k!(MyComputer),     k!(AudioMute),       k!(AudioMute)],
+            [user!(0),        user!(1),           user!(2),            user!(5)],
+            [a!(Transparent), user!(7),           user!(6),            a!(Transparent)]
         ]),
         // Layer 2: reserved
         layer!([

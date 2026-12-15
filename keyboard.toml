@@ -41,11 +41,11 @@ Kp0 KpDot
 [[keymap.layer]]
 name = "fn"
 keys = """
-_ _ _ _ _
-_ _ _ _
-_ _ _
-_ _ _ _
-User5 _
+_ MediaPrevTrack MediaNextTrack MediaPlayPause AudioMute
+NumLock Tab Delete Backspace
+Calculator MyComputer AudioMute
+User0 User1 User2 User5
+User7 User6
 """
 
 [[keymap.layer]]
@@ -90,7 +90,7 @@ _ _
 
 [storage]
 start_addr = 0x70000
-num_sectors = 16
+num_sectors = 15
 
 [ble]
 enabled = true
@@ -102,12 +102,23 @@ adc_divider_total = 2806
 ble_profiles_num = 3
 debounce_time = 8
 split_central_sleep_timeout_seconds = 3600
-macro_space_size = 128
-fork_max_num = 0
+macro_space_size = 512
+morse_max_num = 16
+fork_max_num = 4
 report_channel_size = 4
 flash_channel_size = 1
 split_peripherals_num = 0
 vial_channel_size = 4
+
+[event.action]
+channel_size = 16
+pubs = 1
+subs = 1
+
+[event.keyboard]
+channel_size = 16
+pubs = 4
+subs = 6
 
 [dependency]
 defmt_log = true

@@ -5,10 +5,14 @@ mod encoder_phase;
 mod keymap;
 #[macro_use]
 mod macros;
+mod oled_ui;
+mod tasks;
+mod ui_state;
 mod vial;
 
 use defmt::{info, unwrap};
 use defmt_rtt as _;
+use display_interface_i2c::I2CInterface;
 use embassy_executor::Spawner;
 use embassy_nrf::gpio::{Input, Level, Output, OutputDrive, Pull};
 use embassy_nrf::interrupt::{self, InterruptExt};
@@ -26,10 +30,6 @@ use rmk::ble::BleTransport;
 use rmk::config::{
     BehaviorConfig, BleBatteryConfig, DeviceConfig, PositionalConfig, RmkConfig, StorageConfig, VialConfig,
 };
-use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoTextStyle};
-use embedded_graphics::pixelcolor::BinaryColor;
-use embedded_graphics::prelude::*;
-use embedded_graphics::text::Text;
 use rmk::debounce::default_debouncer::DefaultDebouncer;
 use rmk::host::HostService;
 use rmk::input_device::adc::{AnalogEventType, NrfAdc};
@@ -37,26 +37,17 @@ use rmk::input_device::battery::BatteryProcessor;
 use rmk::input_device::rotary_encoder::RotaryEncoder;
 use rmk::keyboard::Keyboard;
 use rmk::matrix::Matrix;
-use rmk::processor::builtin::wpm::WpmProcessor;
 use rmk::watchdog::Nrf52Watchdog;
 use rmk::{KeymapData, initialize_keymap_and_storage, run_all};
-use ssd1306::mode::{BufferedGraphicsModeAsync, DisplayConfigAsync};
+use ssd1306::mode::DisplayConfigAsync;
 use ssd1306::rotation::DisplayRotation;
 use ssd1306::size::DisplaySize128x32;
 use ssd1306::Ssd1306Async;
 use static_cell::StaticCell;
 use vial::{VIAL_KEYBOARD_DEF, VIAL_KEYBOARD_ID};
 
-use display_interface_i2c::I2CInterface;
-
 // OLED is mounted such that Rotate270 gives the upright vertical layout.
 const OLED_ROTATION: DisplayRotation = DisplayRotation::Rotate270;
-
-type OledDisplay = Ssd1306Async<
-    I2CInterface<Twim<'static>>,
-    DisplaySize128x32,
-    BufferedGraphicsModeAsync<DisplaySize128x32>,
->;
 
 bind_interrupts!(struct Irqs {
     SAADC => saadc::InterruptHandler;
@@ -82,31 +73,6 @@ async fn boot_blink(mut led: Output<'static>) {
         Timer::after_millis(250).await;
         led.set_low();
         Timer::after_millis(250).await;
-    }
-}
-
-#[embassy_executor::task]
-async fn pmos_test(mut pin: Output<'static>) -> ! {
-    // Bring-up test: 10 s high / 10 s low on P0.10.
-    // Long steady states make it easier to measure the RGB V+ rail.
-    loop {
-        pin.set_high();
-        Timer::after(Duration::from_secs(10)).await;
-        pin.set_low();
-        Timer::after(Duration::from_secs(10)).await;
-    }
-}
-
-#[embassy_executor::task]
-async fn oled_task(mut display: OledDisplay) -> ! {
-    // The display has already been initialized by main; just keep redrawing.
-    loop {
-        let _ = display.clear(BinaryColor::Off);
-        let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
-        let _ = Text::new("N17", Point::new(0, 10), style).draw(&mut display);
-        let _ = Text::new("OK", Point::new(0, 24), style).draw(&mut display);
-        let _ = Ssd1306Async::flush(&mut display).await;
-        Timer::after(Duration::from_secs(1)).await;
     }
 }
 
@@ -158,11 +124,20 @@ async fn main(spawner: Spawner) {
     config.dcdc.reg1 = true;
     let p = embassy_nrf::init(config);
 
-    // Diagnostic: initialize and draw the OLED before MPSL/BLE starts.
-    // LED2 is used as an OLED status indicator during this debug build:
-    //   LED2 ON  = probe + init + draw + flush succeeded
-    //   LED2 OFF = OLED probe/init/flush failed
-    let mut oled_status = Output::new(p.P0_24, Level::Low, OutputDrive::Standard);
+    // P0.10: PMOS gate, low = ON. The OLED shares this rail, so keep it on.
+    let pmos = Output::new(p.P0_10, Level::Low, OutputDrive::Standard);
+    pmos.persist();
+
+    // P0.26: RGB data, held low (RGB not populated / temporarily abandoned).
+    let mut rgb_data = Output::new(p.P0_26, Level::Low, OutputDrive::Standard);
+    rgb_data.set_low();
+    rgb_data.persist();
+
+    // LED2 is no longer used as an OLED diagnostic; keep it off.
+    let led2 = Output::new(p.P0_24, Level::Low, OutputDrive::Standard);
+    led2.persist();
+
+    // Initialize the OLED before MPSL/BLE starts.
     static TX_BUF: StaticCell<[u8; 256]> = StaticCell::new();
     let tx_buf = TX_BUF.init([0; 256]);
     interrupt::TWISPI0.set_priority(interrupt::Priority::P3);
@@ -177,14 +152,12 @@ async fn main(spawner: Spawner) {
 
     Timer::after(Duration::from_millis(100)).await;
     let mut oled_addr = 0x3C;
-    let mut oled_found = false;
     for addr in [0x3C, 0x3D] {
         if matches!(
             with_timeout(Duration::from_millis(50), i2c.write(addr, &[0x00, 0xAE])).await,
             Ok(Ok(()))
         ) {
             oled_addr = addr;
-            oled_found = true;
             break;
         }
     }
@@ -192,24 +165,9 @@ async fn main(spawner: Spawner) {
     let interface = I2CInterface::new(i2c, oled_addr, 0x40);
     let mut display = Ssd1306Async::new(interface, DisplaySize128x32, OLED_ROTATION)
         .into_buffered_graphics_mode();
-    let init_ok = DisplayConfigAsync::init(&mut display).await.is_ok();
-    let mut flush_ok = false;
-    if init_ok {
-        let _ = display.clear(BinaryColor::Off);
-        let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
-        let _ = Text::new("N17", Point::new(0, 10), style).draw(&mut display);
-        let _ = Text::new("OK", Point::new(0, 24), style).draw(&mut display);
-        flush_ok = Ssd1306Async::flush(&mut display).await.is_ok();
-    }
-    if oled_found && flush_ok {
-        oled_status.set_high();
-    } else {
-        oled_status.set_low();
-    }
-    oled_status.persist();
-    // Keep the display alive in a task and re-init/redraw every second. This
-    // makes it visible whether I2C still works after MPSL/BLE starts.
-    spawner.spawn(oled_task(display).unwrap());
+    let _ = DisplayConfigAsync::init(&mut display).await;
+    let _ = display.set_display_on(true).await;
+    spawner.spawn(tasks::display_task(display).unwrap());
 
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
     let lfclk_cfg = mpsl::raw::mpsl_clock_lfclk_cfg_t {
@@ -269,7 +227,8 @@ async fn main(spawner: Spawner) {
     let vial_config = VialConfig::new(VIAL_KEYBOARD_ID, VIAL_KEYBOARD_DEF, &[(0, 0), (1, 0)]);
     let storage_config = StorageConfig {
         start_addr: 0x70000,
-        num_sectors: 16,
+        // 15 sectors (60 KB) for RMK/Vial; last sector 0x7F000 is reserved.
+        num_sectors: 15,
         ..Default::default()
     };
     let rmk_config = RmkConfig {
@@ -315,22 +274,17 @@ async fn main(spawner: Spawner) {
     );
     let mut batt_proc = BatteryProcessor::new(2000, 2806);
 
-    // Indicator LEDs and RGB power test pins. Start the boot blink before any
-    // I2C/display work so a display problem can never prevent the LED from
-    // indicating that the MCU booted.
+    // LED1 boot blink.
     let led1 = Output::new(p.P0_23, Level::Low, OutputDrive::Standard);
-
-    let mut rgb_data = Output::new(p.P0_26, Level::Low, OutputDrive::Standard);
-    rgb_data.set_low();
-    rgb_data.persist();
-
-    // P0.10: PMOS gate. Keep low = PMOS ON so the OLED/RGB rail stays powered.
-    // The PMOS test is finished; do not toggle this pin anymore for now.
-    let pmos = Output::new(p.P0_10, Level::Low, OutputDrive::Standard);
-    pmos.persist();
     spawner.spawn(boot_blink(led1).unwrap());
 
-    let mut wpm_processor = WpmProcessor::new();
+    // OLED status / settings / sleep-timeout support tasks.
+    spawner.spawn(tasks::layer_task().unwrap());
+    spawner.spawn(tasks::battery_task().unwrap());
+    spawner.spawn(tasks::led_task().unwrap());
+    spawner.spawn(tasks::activity_task().unwrap());
+    spawner.spawn(tasks::settings_task().unwrap());
+
     let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
 
     run_all!(
@@ -339,7 +293,6 @@ async fn main(spawner: Spawner) {
         adc_device,
         storage,
         ble_transport,
-        wpm_processor,
         batt_proc,
         keyboard,
         watchdog_runner

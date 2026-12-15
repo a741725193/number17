@@ -9,7 +9,7 @@
   .wrap { display: flex; gap: 20px; padding: 18px; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; }
   .screen-box { background: #1b1f23; padding: 12px; border-radius: 14px; box-shadow: 0 8px 30px #0008; flex: 0 0 auto; }
   .screen-label { font-size: 12px; color: #8b949e; margin-bottom: 8px; text-align: center; }
-  canvas#oled { display: block; width: 160px; height: 640px; image-rendering: pixelated; background: #000; border: 1px solid #30363d; border-radius: 2px; }
+  canvas#oled { display: block; width: 128px; height: 512px; image-rendering: pixelated; background: #000; border: 1px solid #30363d; border-radius: 2px; }
   .controls { max-width: 520px; min-width: 300px; flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   .sub { color: #9da7b3; font-size: 13px; line-height: 1.5; }
@@ -46,10 +46,10 @@
       <h2>蓝牙通道</h2>
       <div class="row">
         <button onclick="cycleChannel()">切换当前通道</button>
-        <button onclick="toggleBond()">当前通道 bond 开/关</button>
-        <button onclick="toggleConnected()">当前通道连接 开/关</button>
+        <button onclick="toggleBond()">当前通道 有连接 开/关</button>
+        <button onclick="cycleLink()">连接状态 CONN/ADV/OFF</button>
       </div>
-      <div class="hint" style="margin-top:8px">当前通道：反色显示；有 bond 的通道：数字外加圆圈。</div>
+      <div class="hint" style="margin-top:8px">当前通道：反色显示；有连接的通道：数字下方显示一条横线（不再画外圈）。</div>
     </div>
 
     <div class="card">
@@ -58,17 +58,20 @@
         <button onclick="cycleLayer()">切换层 L0/L1</button>
         <button onclick="battery(-5)">电量 -5%</button>
         <button onclick="battery(5)">电量 +5%</button>
+        <button onclick="toggleNumLock()">切换 NLOCK 锁定</button>
       </div>
     </div>
 
+
+
     <div class="card">
-      <h2>设置项（自定义键值切换）</h2>
+      <h2>设置项（L1 层自定义键值切换）</h2>
       <div class="row">
-        <button class="primary" onclick="cycleSleep()">切换 SLEEP（1–9 小时）</button>
-        <button class="primary" onclick="cycleOled()">切换 OLED（1/10/…/90 分钟）</button>
+        <button class="primary" onclick="cycleSleep()">切换 SLEEP_TIME（1–9 小时）</button>
+        <button class="primary" onclick="cycleOled()">切换 OLED_TIME（1/10/…/90 分钟）</button>
       </div>
       <div class="hint" style="margin-top:8px">
-        切换时对应数值会反色高亮，模拟固件里“调整后短暂显示”的效果。假设 OLED 单位是分钟，SLEEP 单位是小时。
+        L1 层 8 上方的键 = SLEEP_TIME（<code>user!(6)</code>），9 上方的键 = OLED_TIME（<code>user!(7)</code>）。切换时对应数值会反色高亮约 1.5 秒；SLEEP_TIME 单位是小时，OLED_TIME 单位是分钟。
       </div>
     </div>
 
@@ -90,10 +93,15 @@
       <h2>说明</h2>
       <div class="hint">
         · 实际屏幕是 128×32 横向面板，Rotate270 后按 32×128 纵向坐标绘制。<br>
-        · 3 个通道横排气泡：反色 = 当前通道，圆圈 = 已配对(bond)。<br>
-        · L0 的 0 为数字 0；按住 MO(1) 进入 L1 后，0 位置为 BT_CLEAR（清除当前通道配对）。<br>
-        · EC11 按下不再承担息屏功能，可以留空或以后另作他用。<br>
-        · 实际屏幕宽度只有 32 像素（FONT_5X7 每字符 6 像素），"SLEEP 1" 放不下一行，所以标签和数值分两行显示。
+        · 顶部 BT 恢复普通大小；3 个通道横排 0/1/2（对应 BT0/BT1/BT2）：反色 = 当前通道，有连接的通道数字下方显示一条横线。<br>
+        · 顶部模块：BT 下方是连接状态 CONN/ADV/OFF，再下方是通道 0/1/2（有连接/配对的通道下方有横线，3 个通道分别显示）。<br>
+        · 6 个模块（顶部模块、层、电量、SLEEP、OLED、NLOCK）之间等间距 6 像素，上留 2 像素、下留 1 像素。<br>
+        · NLOCK 在屏幕底部，上下各有一条横线；锁定后整条反色。<br>
+        · 层 L0/L1 和电量百分比各占一排（上下分开），两排下边的横线等宽（17 像素）。<br>
+        · NLOCK 放在屏幕最底部；未锁定普通显示，锁定后整条反色。<br>
+        · OLED 时间下方显示连接状态（CONN/ADV/OFF），下方留空。<br>
+        · L0 的 0 为数字 0；按住 MO(1) 进入 L1 后，0 位置为 BT_CLEAR，8 上方为 SLEEP_TIME，9 上方为 OLED_TIME。<br>
+        · 实际屏幕宽度只有 32 像素，"SLEEP 10" 放不下一行，所以标签和数值分两行显示。
       </div>
     </div>
   </div>
@@ -118,6 +126,14 @@ const FONT = {
   'D': ['11110','10001','10001','10001','10001','10001','11110'],
   'H': ['10001','10001','10001','11111','10001','10001','10001'],
   'M': ['10001','11011','10101','10101','10001','10001','10001'],
+  'N': ['10001','11001','10101','10011','10001','10001','10001'],
+  'C': ['01110','10001','10000','10000','10000','10001','01110'],
+  'K': ['10001','10010','10100','11000','10100','10010','10001'],
+  'U': ['10001','10001','10001','10001','10001','10001','01110'],
+  'h': ['10000','10000','11110','10001','10001','10001','10001'],
+  'm': ['00000','00000','11010','10101','10101','10101','10101'],
+  'V': ['10001','10001','10001','10001','10001','01010','00100'],
+  '.': ['00000','00000','00000','00000','00000','01100','01100'],
   '0': ['01110','10001','10011','10101','11001','10001','01110'],
   '1': ['00100','01100','00100','00100','00100','00100','01110'],
   '2': ['01110','10001','00001','00010','00100','01000','11111'],
@@ -174,28 +190,34 @@ let focusTimer = null;
 
 const state = {
   active: 0,
-  bonded: [true, true, false],
-  connected: false,
+  bonded: [true, true, true],
+  link: 'conn', // 'conn' | 'adv' | 'off'
   layer: 0,
   battery: 82,
+  numLock: false,
   sleepHours: 1,
   oledMinutes: 10,
   screenOn: true,
   focus: null, // 'sleep' | 'oled' | null
 };
 
+function linkTextShort() {
+  return state.link === 'conn' ? 'CONN' : state.link === 'adv' ? 'ADV' : 'OFF';
+}
+
 function drawChannelCell(i, x, y) {
   const current = i === state.active;
-  const digit = String(i + 1);
+  const digit = String(i);
 
   if (current) {
     ctx.fillStyle = ON;
     ctx.fillRect(x, y, 10, 10);
   }
-  if (state.bonded[i]) {
-    drawCircle(x + 5, y + 5, 4, current ? OFF : ON);
-  }
   drawText(digit, x + 2, y + 2, current ? OFF : ON);
+  // A connected channel gets a short horizontal line underneath.
+  if (state.bonded[i]) {
+    drawHLine(x + 1, x + 8, y + 11, ON);
+  }
 }
 
 function drawValueCentered(text, y, focused) {
@@ -218,26 +240,45 @@ function draw() {
     return;
   }
 
-  // Header
+  // Vertical layout: 6 modules separated by equal 6 px gaps.
+  // Top margin 2 px (rows 0-1), bottom margin 1 px (row 127).
+  // Top block y=2..31 (BT 2..8, CONN 11..17, channels 20..31),
+  // layer y=38..47, battery y=54..63, SLEEP y=70..85, OLED y=92..107,
+  // NLOCK framed module y=114..126 (line, bar/text, line).
+
+  // Top block: BT, connection status, then channels 0/1/2
   drawTextCentered('BT', 2, ON);
+  drawTextCentered(linkTextShort(), 11, ON);
+  drawChannelCell(0, 0, 20);
+  drawChannelCell(1, 11, 20);
+  drawChannelCell(2, 22, 20);
 
-  // Channels
-  drawChannelCell(0, 1, 12);
-  drawChannelCell(1, 11, 12);
-  drawChannelCell(2, 21, 12);
+  // Layer text with 17 px underline
+  const layerText = 'L' + state.layer;
+  drawTextCentered(layerText, 38, ON);
+  const lineX = Math.floor((32 - 17) / 2);
+  drawHLine(lineX, lineX + 16, 47, ON);
 
-  // Layer / battery
-  drawText('L' + state.layer, 1, 28, ON);
-  drawTextRight(state.battery + '%', 31, 28, ON);
+  // Battery with same-width 17 px underline
+  drawTextCentered(state.battery + '%', 54, ON);
+  drawHLine(lineX, lineX + 16, 63, ON);
 
-  drawHLine(1, 30, 39, ON);
+  // SLEEP_TIME
+  drawTextCentered('SLEEP', 70, ON);
+  drawValueCentered(state.sleepHours + 'h', 79, state.focus === 'sleep');
 
-  // Settings
-  drawText('SLEEP', 1, 44, ON);
-  drawValueCentered(String(state.sleepHours), 54, state.focus === 'sleep');
+  // OLED_TIME
+  drawTextCentered('OLED', 92, ON);
+  drawValueCentered(state.oledMinutes + 'm', 101, state.focus === 'oled');
 
-  drawText('OLED', 1, 68, ON);
-  drawValueCentered(String(state.oledMinutes), 78, state.focus === 'oled');
+  // NLOCK framed by a line above and a line below
+  drawHLine(1, 30, 114, ON);
+  if (state.numLock) {
+    ctx.fillStyle = ON;
+    ctx.fillRect(0, 116, 32, 9);
+  }
+  drawTextCentered('NLOCK', 117, state.numLock ? OFF : ON);
+  drawHLine(1, 30, 126, ON);
 
   updateStatus();
 }
@@ -246,13 +287,14 @@ function updateStatus() {
   const el = document.getElementById('status');
   const chs = state.bonded.map((b, i) => {
     const cur = i === state.active;
-    return `<span class="pill">CH${i+1}${cur ? ' 当前' : ''}${b ? ' · bond' : ''}</span>`;
+    return `<span class="pill">BT${i}${cur ? ' 当前' : ''}${b ? ' · 已配对' : ''}</span>`;
   }).join(' ');
+  const linkText = state.link === 'conn' ? '已连接 (CONN)' : state.link === 'adv' ? '广播中 (ADV)' : '未连接 (OFF)';
   el.innerHTML = `
-    当前通道：<b>CH${state.active+1}</b> · 连接：${state.connected ? '<span class="on">已连接</span>' : '<span class="off">未连接</span>'}<br>
+    当前通道：<b>BT${state.active}</b> · 连接：<b>${linkText}</b> · 本通道配对：${state.bonded[state.active] ? '<span class="on">有</span>' : '<span class="off">无</span>'}<br>
     通道状态：${chs}<br>
-    层：<b>L${state.layer}</b> · 电量：<b>${state.battery}%</b><br>
-    SLEEP：<b>${state.sleepHours} 小时</b> · OLED：<b>${state.oledMinutes} 分钟</b><br>
+    层：<b>L${state.layer}</b> · 电量：<b>${state.battery}%</b> · NLOCK：<b>${state.numLock ? '锁定（反色）' : '未锁定'}</b><br>
+    SLEEP_TIME：<b>${state.sleepHours} 小时</b> · OLED_TIME：<b>${state.oledMinutes} 分钟</b><br>
     屏幕：${state.screenOn ? '<span class="on">亮</span>' : '<span class="off">灭</span>'}
   `;
 }
@@ -273,8 +315,8 @@ function toggleBond() {
   draw();
 }
 
-function toggleConnected() {
-  state.connected = !state.connected;
+function cycleLink() {
+  state.link = state.link === 'conn' ? 'adv' : state.link === 'adv' ? 'off' : 'conn';
   draw();
 }
 
@@ -286,6 +328,11 @@ function cycleLayer() {
 
 function battery(delta) {
   state.battery = Math.min(100, Math.max(0, state.battery + delta));
+  draw();
+}
+
+function toggleNumLock() {
+  state.numLock = !state.numLock;
   draw();
 }
 

@@ -33,6 +33,16 @@
             "name": "BT_CLEAR",
             "title": "Clear current profile bond and reconnect",
             "shortName": "BT\nCLR"
+        },
+        {
+            "name": "SLEEP_TIME",
+            "title": "Sleep timeout: cycle 1-9 hours",
+            "shortName": "SLEEP\nTIME"
+        },
+        {
+            "name": "OLED_TIME",
+            "title": "OLED timeout: cycle 1/10/20/.../90 minutes",
+            "shortName": "OLED\nTIME"
         }
     ],
     "matrix": {
