@@ -5,7 +5,7 @@
 - Keyboard/product name: `numpad17`; repository: `number17` (public under `a741725193`).
 - MCU: nRF52832, 512 KB flash / 64 KB RAM; DCDC enabled; 32 MHz + 32.768 kHz external crystals.
 - Firmware output files: `numpad17.hex` / `numpad17.bin` (CI builds only the main `number17` binary).
-- Matrix: 5 rows × 4 columns, COL2ROW; 8 ms debounce.
+- Matrix: 5 rows × 4 columns, COL2ROW; default 8 ms debounce, runtime-adjustable 2–15 ms via `DEBOUNCE_TIME` (`user!(8)`), persisted in flash.
 - `0` switch at `(4,1)` (2U cap spans `(4,0)`–`(4,1)`); `+` at `(1,3)` (2U tall); `Enter` at `(3,3)` (2U tall); EC11 push electrically `(2,3)`, drawn right of `-`.
 - Power switch on the side: slide down = ON, up = OFF.
 - 6 layers: L0 base numpad, L1 function layer (`MO(1)` at `(0,0)`), L2–L5 reserved.
@@ -16,10 +16,11 @@
   - `(2,0)` 4 = `Calculator`; `(2,1)` 5 = `MyComputer`; `(2,2)` 6 = `AudioMute`
   - `(3,0)` 1 = `BT0` (`user!(0)`); `(3,1)` 2 = `BT1` (`user!(1)`); `(3,2)` 3 = `BT2` (`user!(2)`); `(3,3)` Enter = `BT_CLEAR` (`user!(5)`)
   - `(4,1)` 0 = `OLED_TIME` (`user!(7)`); `(4,2)` `.` = `SLEEP_TIME` (`user!(6)`)
-- Vial custom keycodes (indices 0–7): `BT0`, `BT1`, `BT2`, `BT_NEXT`, `BT_PREV`, `BT_CLEAR`, `SLEEP_TIME`, `OLED_TIME`.
+- Vial custom keycodes (indices 0–8): `BT0`, `BT1`, `BT2`, `BT_NEXT`, `BT_PREV`, `BT_CLEAR`, `SLEEP_TIME`, `OLED_TIME`, `DEBOUNCE_TIME`.
 - Timeouts:
   - `OLED_TIME`: 1 / 10 / 20 / 30 / 40 / 50 / 60 / 70 / 80 / 90 minutes, default 10 min; persist in flash.
   - `SLEEP_TIME`: 1–9 hours, default 1 h; persist in flash.
+  - `DEBOUNCE_TIME`: 2–15 ms, default 8 ms, +1 ms per press cycling; takes effect immediately and persists in flash.
   - BLE advertising timeout: 10 minutes (600 s), then sleep.
   - Soft sleep (Plan A): OLED off + RMK sleep state; no System OFF; first key wakes and is sent normally.
 - OLED: 0.91" 128×32 SSD1306, I2C, no reset pin, Rotate270 (32×128 vertical canvas).

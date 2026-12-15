@@ -66,6 +66,7 @@ See [docs/layout.md](docs/layout.md), [docs/layout.svg](docs/layout.svg), and th
   - `SLEEP` value `1h`–`9h` (default 1 h), `OLED` value `1m`/`10m`/…/`90m` (default 10 min)
   - `NLOCK` at bottom, inverted when host NumLock is on
 - SLEEP_TIME / OLED_TIME custom keys cycle values, show an inverted highlight for 1.5 s, and persist in flash.
+- DEBOUNCE_TIME custom key (`user!(8)`) cycles the matrix debounce time from 2–15 ms (default 8 ms, +1 ms per press); the setting takes effect immediately and persists in flash.
 - OLED turns off after OLED_TIME without key/encoder activity; the first key wakes the screen and still sends its keycode.
 - Idle sleep after SLEEP_TIME (soft sleep); any key wakes and re-advertises. Advertising timeout is 10 minutes.
 - Battery ADC reports percentage via RMK `BatteryProcessor`.
