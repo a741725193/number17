@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>numpad17 User Manual</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #f3f5f7; color: #1f2328; font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Arial, sans-serif; line-height: 1.7; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 28px 60px; background: #fff; box-shadow: 0 2px 18px #00000012; }
+  h1 { margin-top: 0; font-size: 30px; border-bottom: 2px solid #d0d7de; padding-bottom: 12px; }
+  h2 { margin-top: 34px; font-size: 23px; border-bottom: 1px solid #d8dee4; padding-bottom: 6px; }
+  h3 { margin-top: 24px; font-size: 18px; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0 18px; font-size: 14px; }
+  th, td { border: 1px solid #d0d7de; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; white-space: nowrap; }
+  code { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 4px; padding: 1px 5px; font-size: 0.92em; }
+  pre { background: #f6f8fa; border: 1px solid #d8dee4; border-radius: 8px; padding: 14px 16px; overflow: auto; line-height: 1.35; }
+  pre code { background: none; border: 0; padding: 0; }
+  blockquote { margin: 14px 0; padding: 8px 16px; color: #57606a; border-left: 4px solid #d0d7de; background: #f6f8fa; }
+  img { max-width: 100%; height: auto; display: block; margin: 18px auto; border: 1px solid #d8dee4; border-radius: 8px; }
+  a { color: #0969da; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  hr { border: 0; border-top: 1px solid #d8dee4; margin: 28px 0; }
+  @media print {
+    body { background: #fff; }
+    main { box-shadow: none; max-width: none; padding: 0; }
+    h2 { break-after: avoid; }
+    table, pre, img { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>numpad17 User Manual</h1>
+<blockquote>
+<p>Product name: <strong>numpad17</strong><br />
+Hardware: nRF52832 Bluetooth numpad, 17 keys + EC11 rotary encoder (with push switch) + 0.91" OLED status display<br />
+Connection: BLE (Bluetooth Low Energy), 3 Bluetooth channels (BT0 / BT1 / BT2)<br />
+GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741725193/number17</a></p>
+</blockquote>
+<hr />
+<h2>1. Power Switch and Power Supply</h2>
+<ul>
+<li><strong>The battery switch is on the side of the keyboard</strong>:</li>
+<li>Slide <strong>down</strong> = <strong>ON</strong></li>
+<li>Slide <strong>up</strong> = <strong>OFF</strong></li>
+<li>Battery: 3.7 V Li-ion battery (about 4.2 V when fully charged).</li>
+<li>After power-on:</li>
+<li>The OLED lights up and shows the status page;</li>
+<li><strong>LED1</strong> blinks rapidly for about 5 seconds (power-on indication), then turns off;</li>
+<li>LED2 is unused and stays off.</li>
+</ul>
+<hr />
+<h2>2. Key Layout Diagram</h2>
+<p><img alt="numpad17 L0 / L1 key layout" src="manual_keymap_en.svg" /></p>
+<blockquote>
+<p>You can also open <a href="manual_keymap_en.svg">manual_keymap_en.svg</a> directly to view the full-size diagram.</p>
+</blockquote>
+<hr />
+<h2>3. Key Functions</h2>
+<h3>3.1 L0 Base Layer (Default)</h3>
+<table>
+<thead>
+<tr>
+<th>Physical key</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top-left <code>MO(1)</code></td>
+<td>Hold to enter the L1 function layer; release to return to L0</td>
+</tr>
+<tr>
+<td><code>/</code>, <code>*</code>, <code>-</code></td>
+<td>Keypad divide, multiply, subtract (<code>KpSlash</code> / <code>KpAsterisk</code> / <code>KpMinus</code>)</td>
+</tr>
+<tr>
+<td><code>7</code>, <code>8</code>, <code>9</code>, <code>+</code></td>
+<td>Keypad 7 / 8 / 9 / plus</td>
+</tr>
+<tr>
+<td><code>4</code>, <code>5</code>, <code>6</code></td>
+<td>Keypad 4 / 5 / 6</td>
+</tr>
+<tr>
+<td><code>1</code>, <code>2</code>, <code>3</code>, <code>Enter</code></td>
+<td>Keypad 1 / 2 / 3 / Enter</td>
+</tr>
+<tr>
+<td><code>0</code> (2U wide)</td>
+<td>Digit <code>0</code> (<code>Kp0</code>)</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>Decimal point (<code>KpDot</code>)</td>
+</tr>
+<tr>
+<td>EC11 rotate</td>
+<td>Clockwise = volume up, counter-clockwise = volume down</td>
+</tr>
+<tr>
+<td>EC11 push</td>
+<td>Mute (<code>AudioMute</code>)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>To type numbers, make sure NumLock is enabled on the computer; otherwise the system will treat the keypad as navigation keys.</p>
+</blockquote>
+<h3>3.2 L1 Function Layer (hold the top-left <code>MO(1)</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Position (corresponds to L0 key)</th>
+<th>Function</th>
+<th>Vial / RMK keycode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code> above 8</td>
+<td>Previous track</td>
+<td><code>MediaPrevTrack</code></td>
+</tr>
+<tr>
+<td><code>*</code> above 9</td>
+<td>Next track</td>
+<td><code>MediaNextTrack</code></td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>Play / Pause</td>
+<td><code>MediaPlayPause</code></td>
+</tr>
+<tr>
+<td>EC11 push</td>
+<td>Mute (same as L0)</td>
+<td><code>AudioMute</code></td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td>NumLock</td>
+<td><code>NumLock</code></td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td>Tab</td>
+<td><code>Tab</code></td>
+</tr>
+<tr>
+<td><code>9</code></td>
+<td>Delete</td>
+<td><code>Delete</code></td>
+</tr>
+<tr>
+<td><code>+</code> (2U tall)</td>
+<td>Backspace</td>
+<td><code>Backspace</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Open Calculator</td>
+<td><code>Calculator</code></td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Open My Computer / File Explorer</td>
+<td><code>MyComputer</code></td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>Mute</td>
+<td><code>AudioMute</code></td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Switch to Bluetooth channel 0</td>
+<td><code>BT0</code> (<code>user!(0)</code>)</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Switch to Bluetooth channel 1</td>
+<td><code>BT1</code> (<code>user!(1)</code>)</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Switch to Bluetooth channel 2</td>
+<td><code>BT2</code> (<code>user!(2)</code>)</td>
+</tr>
+<tr>
+<td><code>Enter</code> (2U tall)</td>
+<td>Clear pairing for the current Bluetooth channel</td>
+<td><code>BT_CLEAR</code> (<code>user!(5)</code>)</td>
+</tr>
+<tr>
+<td><code>0</code> (2U wide)</td>
+<td>Cycle OLED screen-off time</td>
+<td><code>OLED_TIME</code> (<code>user!(7)</code>)</td>
+</tr>
+<tr>
+<td><code>.</code></td>
+<td>Cycle sleep time</td>
+<td><code>SLEEP_TIME</code> (<code>user!(6)</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>All 17 physical keys have defined functions on L1; positions without switches pass through.</p>
+<hr />
+<h2>4. OLED Display Reference</h2>
+<p>The screen is a 0.91" 128×32 SSD1306 mounted vertically, with a 32×128 logical canvas. The main status page, from top to bottom:</p>
+<pre><code>        BT
+      CONN / ADV / OFF
+       0   1   2
+      ─   ─   ─
+         L0
+       ─────
+        82%
+       ─────
+       SLEEP
+         1h
+       OLED
+        10m
+         ▲
+  ─────────────
+      NLOCK
+  ─────────────
+</code></pre>
+<h3>4.1 Top Bluetooth Area</h3>
+<table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BT</code></td>
+<td>Bluetooth status area title</td>
+</tr>
+<tr>
+<td><code>CONN</code></td>
+<td>Current channel is connected to a host (Connected)</td>
+</tr>
+<tr>
+<td><code>ADV</code></td>
+<td>Current channel is advertising and waiting for a host connection (Advertising)</td>
+</tr>
+<tr>
+<td><code>OFF</code></td>
+<td>Bluetooth is not connected/advertising (disconnected, switching channels, or sleeping)</td>
+</tr>
+<tr>
+<td><code>0</code> <code>1</code> <code>2</code></td>
+<td>Three Bluetooth channels, corresponding to BT0 / BT1 / BT2</td>
+</tr>
+<tr>
+<td>Digit with an inverted block</td>
+<td>The Bluetooth channel currently in use</td>
+</tr>
+<tr>
+<td>Horizontal line below a digit</td>
+<td>This channel has been paired/bonded with a host; other channels with saved pairing also show a line</td>
+</tr>
+<tr>
+<td>No line below a digit</td>
+<td>This channel has not been paired</td>
+</tr>
+</tbody>
+</table>
+<p>For example, if the current channel is 0 and channels 0 and 1 are paired: <code>0</code> is shown with an inverted block and a line below it, <code>1</code> also has a line below it, and <code>2</code> has no line.</p>
+<h3>4.2 Layer / Battery</h3>
+<table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>L0</code> ~ <code>L5</code></td>
+<td>Currently active layer (default L0; L1 while holding MO(1))</td>
+</tr>
+<tr>
+<td>Line below <code>L0</code></td>
+<td>Layer display separator</td>
+</tr>
+<tr>
+<td><code>82%</code></td>
+<td>Remaining battery percentage; shows <code>--%</code> before the first sample</td>
+</tr>
+<tr>
+<td>Line below <code>82%</code></td>
+<td>Battery display separator</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3 Time Settings</h3>
+<table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SLEEP</code> + <code>1h</code> ~ <code>9h</code></td>
+<td>Idle auto-sleep time, default <code>1h</code> (1 hour); press <code>L1 + .</code> to add 1 hour and wrap around</td>
+</tr>
+<tr>
+<td><code>OLED</code> + <code>1m</code> / <code>10m</code> / … / <code>90m</code></td>
+<td>Idle auto screen-off time, default <code>10m</code> (10 minutes); press <code>L1 + 0</code> to cycle</td>
+</tr>
+<tr>
+<td>Value inverted for about 1.5 seconds</td>
+<td>The setting was just changed via <code>SLEEP_TIME</code> / <code>OLED_TIME</code> and will be saved to the keyboard automatically</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 Bottom NLOCK</h3>
+<table>
+<thead>
+<tr>
+<th>Display</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NLOCK</code> normal display (lines above and below)</td>
+<td>NumLock is currently <strong>off</strong> on the host</td>
+</tr>
+<tr>
+<td><code>NLOCK</code> entire bar inverted (black text on white)</td>
+<td>NumLock is currently <strong>on</strong> on the host (follows the computer's NumLock state)</td>
+</tr>
+</tbody>
+</table>
+<h3>4.5 Screen-Off and Wake Behavior</h3>
+<ul>
+<li>Any key press or EC11 rotation/press counts as activity and <strong>lights the screen and resets both timers</strong>.</li>
+<li>After <code>OLED_TIME</code> (default 10 minutes) without activity, the OLED turns off and the screen goes black (the keyboard and Bluetooth still work).</li>
+<li>The <strong>first key pressed while the screen is off is sent normally</strong>, and the screen turns back on and resets the timers.</li>
+<li>After <code>SLEEP_TIME</code> (default 1 hour) without activity, the keyboard enters sleep and the OLED turns off; press any key to wake it and light the screen.</li>
+<li>When not connected to a host, advertising continues for <strong>10 minutes</strong>; if no host connects within 10 minutes, advertising stops and the keyboard enters sleep automatically. Press any key to wake it and resume advertising.</li>
+</ul>
+<hr />
+<h2>5. Special Keycodes (Vial Custom Keys)</h2>
+<p>The following keycodes are available in Vial's <strong>CUSTOM</strong> area and can be bound to L1 or any other layer:</p>
+<table>
+<thead>
+<tr>
+<th>Display name</th>
+<th>Keycode number</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BT0</code></td>
+<td><code>user!(0)</code></td>
+<td>Switch to Bluetooth channel 0</td>
+</tr>
+<tr>
+<td><code>BT1</code></td>
+<td><code>user!(1)</code></td>
+<td>Switch to Bluetooth channel 1</td>
+</tr>
+<tr>
+<td><code>BT2</code></td>
+<td><code>user!(2)</code></td>
+<td>Switch to Bluetooth channel 2</td>
+</tr>
+<tr>
+<td><code>BT_NEXT</code></td>
+<td><code>user!(3)</code></td>
+<td>Switch to the next Bluetooth channel</td>
+</tr>
+<tr>
+<td><code>BT_PREV</code></td>
+<td><code>user!(4)</code></td>
+<td>Switch to the previous Bluetooth channel</td>
+</tr>
+<tr>
+<td><code>BT_CLEAR</code></td>
+<td><code>user!(5)</code></td>
+<td>Clear pairing for the current Bluetooth channel and restart advertising (re-pair on the host)</td>
+</tr>
+<tr>
+<td><code>SLEEP_TIME</code></td>
+<td><code>user!(6)</code></td>
+<td>Cycle sleep time: 1–9 hours (default 1h)</td>
+</tr>
+<tr>
+<td><code>OLED_TIME</code></td>
+<td><code>user!(7)</code></td>
+<td>Cycle screen-off time: 1 / 10 / 20 / … / 90 minutes (default 10m)</td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li><code>BT0/BT1/BT2</code> switch directly to the corresponding channel; if that channel has no saved pairing, it stays in <code>ADV</code> advertising state waiting for a host connection.</li>
+<li><code>BT_CLEAR</code> clears the saved pairing for the current channel; the line under that channel on the OLED disappears, and you need to pair again in the system Bluetooth settings.</li>
+<li>Changes to <code>SLEEP_TIME</code> and <code>OLED_TIME</code> take effect immediately and are <strong>saved across power loss</strong>, so the settings are kept after the next power-on.</li>
+<li><code>BT_NEXT</code> / <code>BT_PREV</code> are not assigned to any physical key on L1 by default; you can bind them in Vial as needed.</li>
+</ul>
+<hr />
+<h2>6. Remapping and Configuration (Vial)</h2>
+<h3>Web Remapping (Recommended)</h3>
+<ol>
+<li>Open the following in a desktop browser (Chrome / Edge recommended; WebHID support required):<br />
+<strong><a href="https://vial.rocks/">https://vial.rocks/</a></strong><br />
+   Note: When using Vial Web, <strong>Hardware Acceleration</strong> must be enabled in the browser settings; otherwise the Vial page may fail to open properly.</li>
+<li>After connecting the keyboard to the computer via Bluetooth, turn on the battery switch on the side of the keyboard (slide down);</li>
+<li>Click <strong>Connect</strong> on the page and select <strong>numpad17</strong>;</li>
+<li>Once connected, you can remap visually:
+   - Edit keys on each layer (L0 / L1 / …);
+   - Assign Vial custom keys (<code>BT0</code> / <code>SLEEP_TIME</code> / <code>OLED_TIME</code>, etc.);
+   - Configure macros, Tap Dance, Combo, Fork, etc.;
+   - Changes are saved to the keyboard automatically.</li>
+<li>If the web version cannot connect or asks you to unlock, download the desktop Vial app:<br />
+<a href="https://github.com/vial-kb/vial-gui/releases">https://github.com/vial-kb/vial-gui/releases</a></li>
+</ol>
+<blockquote>
+<p>Note: After flashing a new firmware version, the keymap/settings saved in the keyboard may be reset to defaults; reconfigure them in Vial if needed.</p>
+</blockquote>
+<hr />
+<h2>7. Firmware and Flashing</h2>
+<ul>
+<li>GitHub repository: <a href="https://github.com/a741725193/number17">https://github.com/a741725193/number17</a></li>
+<li>Firmware files:</li>
+<li>Main firmware: <strong><code>numpad17.hex</code></strong> / <code>numpad17.bin</code></li>
+<li>EC11 debug firmware: <code>numpad17_ec11debug.hex</code> (keys output <code>1</code> / <code>2</code> for testing the encoder)</li>
+<li>Flashing method: Use a <strong>J-Link OB</strong> or <strong>J-Link V9 / V10</strong> probe to flash <code>numpad17.hex</code> to the nRF52832 via SWD.</li>
+<li>Flashing header: Located <strong>next to the <code>0</code> key</strong>; it is a <strong>4-pin, 2.54 mm pitch</strong> through-hole header.</li>
+<li>From bottom to top: <strong>GND, SWCLK, SWDIO, VCC</strong>.</li>
+<li>The <strong>square pin hole is GND</strong>; the other pins can be identified in this order.</li>
+<li>Current configuration:</li>
+<li>6 layers (L0 base, L1 function, L2–L5 reserved)</li>
+<li>3 Bluetooth channels</li>
+<li>Matrix debounce 8 ms</li>
+<li>Macro space 256 bytes, Tap Dance 16 entries, Fork 4 entries</li>
+<li>Advertising timeout 10 minutes; sleep/screen-off times are adjustable and saved across power loss</li>
+</ul>
+<hr />
+<h2>8. FAQ</h2>
+<p><strong>Q1: The screen does not light up after turning the switch on?</strong><br />
+Make sure the side battery switch is slid <strong>down</strong> (ON) and the battery has charge. Press any key to check whether the screen is simply in auto screen-off; check charging/battery voltage.</p>
+<p><strong>Q2: The computer cannot find numpad17?</strong><br />
+Press any key to wake the keyboard. If the keyboard is in sleep or advertising-timeout state, pressing any key will resume advertising. You can also press <code>L1 + 1/2/3</code> to switch channels and search again.</p>
+<p><strong>Q3: Keys do not respond?</strong><br />
+Make sure the computer is connected to numpad17 via Bluetooth and check the system NumLock state. Press <code>L1 + 7</code> to toggle NumLock and see whether <code>NLOCK</code> at the bottom of the screen changes.</p>
+<p><strong>Q4: How do I unpair/clear the computer pairing?</strong><br />
+Hold <code>MO(1)</code> and press <code>Enter</code> (<code>BT_CLEAR</code>); the line under the current channel disappears. Then remove the old device in the computer's Bluetooth settings and pair again.</p>
+<p><strong>Q5: How do I adjust the screen-off / sleep time?</strong><br />
+Hold <code>MO(1)</code> and press <code>0</code> (<code>OLED_TIME</code>) or <code>.</code> (<code>SLEEP_TIME</code>); the corresponding value on the screen is inverted for about 1.5 seconds, indicating that the new setting has been applied and saved.</p>
+<p><strong>Q6: The screen is black but the keys still work?</strong><br />
+This only means the screen has turned off automatically after <code>OLED_TIME</code>; press any key to light it immediately. This is normal power-saving behavior.</p>
+<p><strong>Q7: How long before advertising stops when not connected?</strong><br />
+After 10 minutes of advertising without a host connection, the keyboard enters sleep automatically; press any key to wake it.</p>
+</main>
+</body>
+</html>

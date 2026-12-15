@@ -49,7 +49,7 @@
   - available stack ~25,488 bytes (old working build 22,064 bytes)
   - `FlashOperationMessage` no longer embeds the 256/512-byte macro array
 - Vial web: <https://vial.rocks/>; desktop Vial releases: <https://github.com/vial-kb/vial-gui/releases>.
-- Manual: `docs/manual.md`, `docs/manual.html`, key diagram `docs/manual_keymap.svg`.
+- Manuals: Chinese `docs/manual.md` / `docs/manual.html` / `docs/manual_keymap.svg` (firmware & flashing section removed); English `docs/manual_en.md` / `docs/manual_en.html` / `docs/manual_keymap_en.svg` (includes GitHub URL and firmware/flashing section). Local Word `.doc` / `.docx` versions are generated in `Downloads\numpad17_manual\`.
 
 ## Notes / possible future work
 

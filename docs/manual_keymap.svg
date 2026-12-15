@@ -159,6 +159,6 @@
   <text x="702" y="368" class="tight">SLEEP_TIME</text>
   <text x="702" y="385" class="hint">1–9 小时</text>
 
-  <text x="702" y="438" class="note">未列出的 L1 键为透传：例如 L1+4 会发送 4；L1+Enter = BT_CLEAR</text>
+  <text x="702" y="438" class="note">L1 中所有 17 个实体键均有功能；空位为透传；L1+Enter = BT_CLEAR</text>
   <text x="702" y="458" class="note">按 OLED_TIME / SLEEP_TIME 时数值会反色约 1.5 秒，并自动保存</text>
 </svg>

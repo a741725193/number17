@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500">
+  <style>
+    .bg { fill: #ffffff; }
+    .key { fill: #f6f8fa; stroke: #57606a; stroke-width: 2; rx: 8; }
+    .key2u { fill: #eef2f6; stroke: #57606a; stroke-width: 2; rx: 8; }
+    .fn { fill: #e7f5ff; stroke: #1971c2; stroke-width: 2; rx: 8; }
+    .ec11 { fill: #fff4e6; stroke: #e8590c; stroke-width: 2; rx: 8; }
+    .big { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .mid { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .tight { font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .hint { font-family: "Segoe UI", Arial, sans-serif; font-size: 9px; fill: #4b5563; text-anchor: middle; }
+    .title { font-family: "Segoe UI", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #111827; text-anchor: middle; }
+    .sub { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; fill: #4b5563; text-anchor: middle; }
+    .note { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; fill: #374151; text-anchor: middle; }
+  </style>
+
+  <rect x="0" y="0" width="940" height="500" class="bg"/>
+
+  <!-- ================= L0 panel ================= -->
+  <text x="217" y="26" class="title">L0 Base Layer (default numpad)</text>
+  <text x="217" y="44" class="sub">Press keys directly; hold top-left MO(1) to access L1</text>
+
+  <!-- ROW0 -->
+  <rect x="30" y="65" width="70" height="62" class="key"/>
+  <text x="65" y="92" class="big">MO(1)</text>
+  <text x="65" y="110" class="hint">Hold → L1</text>
+
+  <rect x="106" y="65" width="70" height="62" class="key"/>
+  <text x="141" y="101" class="big">/</text>
+
+  <rect x="182" y="65" width="70" height="62" class="key"/>
+  <text x="217" y="101" class="big">*</text>
+
+  <rect x="258" y="65" width="70" height="62" class="key"/>
+  <text x="293" y="101" class="big">-</text>
+
+  <rect x="334" y="65" width="70" height="62" class="ec11"/>
+  <text x="369" y="92" class="big">MUTE</text>
+  <text x="369" y="110" class="hint">EC11 push</text>
+
+  <!-- ROW1 -->
+  <rect x="30" y="135" width="70" height="62" class="key"/>
+  <text x="65" y="171" class="big">7</text>
+  <rect x="106" y="135" width="70" height="62" class="key"/>
+  <text x="141" y="171" class="big">8</text>
+  <rect x="182" y="135" width="70" height="62" class="key"/>
+  <text x="217" y="171" class="big">9</text>
+
+  <rect x="258" y="135" width="70" height="132" class="key2u"/>
+  <text x="293" y="196" class="big">+</text>
+  <text x="293" y="213" class="hint">2U tall</text>
+
+  <!-- ROW2 -->
+  <rect x="30" y="205" width="70" height="62" class="key"/>
+  <text x="65" y="241" class="big">4</text>
+  <rect x="106" y="205" width="70" height="62" class="key"/>
+  <text x="141" y="241" class="big">5</text>
+  <rect x="182" y="205" width="70" height="62" class="key"/>
+  <text x="217" y="241" class="big">6</text>
+
+  <!-- ROW3 -->
+  <rect x="30" y="275" width="70" height="62" class="key"/>
+  <text x="65" y="311" class="big">1</text>
+  <rect x="106" y="275" width="70" height="62" class="key"/>
+  <text x="141" y="311" class="big">2</text>
+  <rect x="182" y="275" width="70" height="62" class="key"/>
+  <text x="217" y="311" class="big">3</text>
+
+  <rect x="258" y="275" width="70" height="132" class="key2u"/>
+  <text x="293" y="336" class="big">Enter</text>
+  <text x="293" y="353" class="hint">2U tall</text>
+
+  <!-- ROW4 -->
+  <rect x="30" y="345" width="146" height="62" class="key2u"/>
+  <text x="103" y="374" class="big">0</text>
+  <text x="103" y="391" class="hint">2U wide</text>
+
+  <rect x="182" y="345" width="70" height="62" class="key"/>
+  <text x="217" y="381" class="big">.</text>
+
+  <text x="217" y="438" class="note">EC11 rotate: Volume + / −  ·  Hold top-left MO(1) for L1</text>
+  <text x="217" y="458" class="note">2U keys: + and Enter (right column, tall), 0 (bottom-left, wide)</text>
+
+  <!-- ================= L1 panel ================= -->
+  <text x="702" y="26" class="title">L1 Function Layer (hold MO(1))</text>
+  <text x="702" y="44" class="sub">Hold top-left MO(1) and press a key below; release MO(1) to return to L0</text>
+
+  <!-- ROW0 -->
+  <rect x="515" y="65" width="70" height="62" class="key"/>
+  <text x="550" y="92" class="big">MO(1)</text>
+  <text x="550" y="110" class="hint">Release → L0</text>
+
+  <rect x="591" y="65" width="70" height="62" class="fn"/>
+  <text x="626" y="92" class="mid">Prev</text>
+  <text x="626" y="110" class="hint">/ above 8</text>
+
+  <rect x="667" y="65" width="70" height="62" class="fn"/>
+  <text x="702" y="92" class="mid">Next</text>
+  <text x="702" y="110" class="hint">* above 9</text>
+
+  <rect x="743" y="65" width="70" height="62" class="fn"/>
+  <text x="778" y="92" class="mid">Play/Pause</text>
+  <text x="778" y="110" class="hint">- key</text>
+
+  <rect x="819" y="65" width="70" height="62" class="ec11"/>
+  <text x="854" y="92" class="big">MUTE</text>
+  <text x="854" y="110" class="hint">EC11 push</text>
+
+  <!-- ROW1 -->
+  <rect x="515" y="135" width="70" height="62" class="fn"/>
+  <text x="550" y="160" class="mid">NumLock</text>
+  <text x="550" y="177" class="hint">7 position</text>
+
+  <rect x="591" y="135" width="70" height="62" class="fn"/>
+  <text x="626" y="171" class="big">Tab</text>
+
+  <rect x="667" y="135" width="70" height="62" class="fn"/>
+  <text x="702" y="171" class="big">Delete</text>
+
+  <rect x="743" y="135" width="70" height="132" class="fn"/>
+  <text x="778" y="196" class="tight">Backspace</text>
+  <text x="778" y="213" class="hint">+ position / 2U</text>
+
+  <!-- ROW2 -->
+  <rect x="515" y="205" width="70" height="62" class="fn"/>
+  <text x="550" y="230" class="big">Calc</text>
+  <text x="550" y="247" class="hint">Calculator</text>
+
+  <rect x="591" y="205" width="70" height="62" class="fn"/>
+  <text x="626" y="230" class="big">My PC</text>
+  <text x="626" y="247" class="hint">MyComputer</text>
+
+  <rect x="667" y="205" width="70" height="62" class="fn"/>
+  <text x="702" y="241" class="big">MUTE</text>
+
+  <!-- ROW3 -->
+  <rect x="515" y="275" width="70" height="62" class="fn"/>
+  <text x="550" y="301" class="big">BT0</text>
+  <text x="550" y="318" class="hint">BT channel 0</text>
+
+  <rect x="591" y="275" width="70" height="62" class="fn"/>
+  <text x="626" y="301" class="big">BT1</text>
+  <text x="626" y="318" class="hint">BT channel 1</text>
+
+  <rect x="667" y="275" width="70" height="62" class="fn"/>
+  <text x="702" y="301" class="big">BT2</text>
+  <text x="702" y="318" class="hint">BT channel 2</text>
+
+  <rect x="743" y="275" width="70" height="132" class="fn"/>
+  <text x="778" y="331" class="tight">BT_CLEAR</text>
+  <text x="778" y="348" class="hint">clear pairing</text>
+
+  <!-- ROW4 -->
+  <rect x="515" y="345" width="146" height="62" class="fn"/>
+  <text x="588" y="374" class="mid">OLED_TIME</text>
+  <text x="588" y="391" class="hint">1–90 min cycle (0 position)</text>
+
+  <rect x="667" y="345" width="70" height="62" class="fn"/>
+  <text x="702" y="368" class="tight">SLEEP_TIME</text>
+  <text x="702" y="385" class="hint">1–9 hours</text>
+
+  <text x="702" y="438" class="note">All 17 physical keys have functions on L1; empty positions pass through</text>
+  <text x="702" y="458" class="note">OLED_TIME / SLEEP_TIME: value inverts for ~1.5 s and saves automatically</text>
+</svg>

@@ -2,7 +2,7 @@
 
 RMK firmware and hardware notes for **numpad17** (repository `number17`), a 17-key BLE numpad with an EC11 rotary encoder and a 0.91" OLED status display.
 
-> 使用说明（按键图示、OLED 图标含义、特殊键值、Vial 改键等）见 [docs/manual.md](docs/manual.md) / [docs/manual.html](docs/manual.html)。
+> 使用说明（按键图示、OLED 图标含义、特殊键值、Vial 改键等）见 [中文版 docs/manual.md](docs/manual.md) / [docs/manual.html](docs/manual.html) 或 [English docs/manual_en.md](docs/manual_en.md) / [docs/manual_en.html](docs/manual_en.html)。
 
 ## Hardware
 

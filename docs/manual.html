@@ -205,7 +205,7 @@
 </tr>
 </tbody>
 </table>
-<p>未列出的 L1 位置为透传（例如 <code>L1 + 4</code> 仍然发送数字 4）。</p>
+<p>L1 中所有 17 个实体按键均已定义功能；无开关的空位为透传。</p>
 <hr />
 <h2>4. OLED 屏幕显示含义</h2>
 <p>屏幕为 0.91 英寸 128×32 SSD1306，竖直安装，逻辑画布 32×128。正式状态页从上到下：</p>
@@ -429,24 +429,7 @@
 <p>注意：刷写新的固件版本后，键盘内保存的改键/设置可能会被复位为默认值，需要重新在 Vial 里配置。</p>
 </blockquote>
 <hr />
-<h2>7. 固件与烧录</h2>
-<ul>
-<li>固件文件：</li>
-<li>正式固件：<strong><code>numpad17.hex</code></strong> / <code>numpad17.bin</code></li>
-<li>EC11 调试固件：<code>numpad17_ec11debug.hex</code>（按键输出 <code>1</code> / <code>2</code> 用于测试编码器）</li>
-<li>烧录方式：使用 <strong>J-Link OB</strong> 或 <strong>J-Link V9 / V10</strong> 下载器，通过 SWD 烧录 <code>numpad17.hex</code> 到 nRF52832。</li>
-<li>烧录接口：位于 <strong>0 键旁边</strong>，为 <strong>4PIN、2.54 mm 间距</strong>的排孔。</li>
-<li>从下到上依次为：<strong>GND、SWCLK、SWDIO、VCC</strong>。</li>
-<li>其中<strong>方形排针孔是 GND</strong>，其余引脚可按此顺序依次判断。</li>
-<li>当前配置：</li>
-<li>6 层键图（L0 基础，L1 功能，L2–L5 预留）</li>
-<li>3 个蓝牙通道</li>
-<li>矩阵防抖 8 ms</li>
-<li>宏空间 256 字节，Tap Dance 16 个，Fork 4 条</li>
-<li>广播超时 10 分钟，睡眠/熄屏时间可调并掉电保存</li>
-</ul>
-<hr />
-<h2>8. 常见问题</h2>
+<h2>7. 常见问题</h2>
 <p><strong>Q1：打开开关后屏幕不亮？</strong><br />
 确认侧面电池开关拨到<strong>下侧</strong>（ON）且电池有电；按任意键看是否只是自动熄屏；检查充电/电池电压。</p>
 <p><strong>Q2：电脑搜不到 numpad17？</strong><br />
