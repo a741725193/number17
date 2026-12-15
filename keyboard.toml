@@ -35,7 +35,7 @@ MO(1) KpSlash KpAsterisk KpMinus No
 Kp7 Kp8 Kp9 KpPlus
 Kp4 Kp5 Kp6
 Kp1 Kp2 Kp3 KpEnter
-User5 KpDot
+Kp0 KpDot
 """
 
 [[keymap.layer]]
@@ -45,7 +45,7 @@ _ _ _ _ _
 _ _ _ _
 _ _ _
 _ _ _ _
-NumLock _
+User5 _
 """
 
 [[keymap.layer]]
@@ -101,7 +101,7 @@ adc_divider_total = 2806
 [rmk]
 ble_profiles_num = 3
 debounce_time = 8
-split_central_sleep_timeout_seconds = 7200
+split_central_sleep_timeout_seconds = 3600
 macro_space_size = 128
 fork_max_num = 0
 report_channel_size = 4
