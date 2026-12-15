@@ -426,7 +426,7 @@ features = [
     "derive",
     "security",
     "serde",
-    "default-packet-pool-size-32",
+    "default-packet-pool-size-8",
 ]
 optional = true
 

@@ -22,10 +22,6 @@ use embassy_nrf::saadc::{self, AnyInput, Input as _, Saadc};
 use embassy_nrf::twim::{self, Twim};
 use embassy_nrf::{bind_interrupts, rng, Peri};
 use embassy_time::{with_timeout, Duration, Timer};
-use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoTextStyle};
-use embedded_graphics::pixelcolor::BinaryColor;
-use embedded_graphics::prelude::*;
-use embedded_graphics::text::Text;
 use nrf_mpsl::Flash;
 use nrf_sdc::mpsl::MultiprotocolServiceLayer;
 use nrf_sdc::{self as sdc, mpsl};
@@ -117,22 +113,6 @@ fn ble_addr() -> [u8; 6] {
     unwrap!(addr.to_le_bytes()[..6].try_into())
 }
 
-/// Diagnostic boot marker: show a stage label and RESETREAS on the OLED.
-async fn show_stage(display: &mut oled_ui::OledDisplay, label: &str, resetreas: u32) {
-    use core::fmt::Write as _;
-    let _ = display.set_display_on(true).await;
-    let _ = display.clear(BinaryColor::Off);
-    let style = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
-    let _ = Text::new(label, Point::new(0, 10), style).draw(display);
-    let mut s: rmk::heapless::String<12> = rmk::heapless::String::new();
-    let _ = write!(s, "R:{:02X}", resetreas & 0xFF);
-    let _ = Text::new(&s, Point::new(0, 22), style).draw(display);
-    let mut h: rmk::heapless::String<12> = rmk::heapless::String::new();
-    let _ = write!(h, "H:{:X}", (resetreas >> 16) & 0xF);
-    let _ = Text::new(&h, Point::new(0, 34), style).draw(display);
-    let _ = Ssd1306Async::flush(display).await;
-}
-
 #[embassy_executor::main]
 async fn main(spawner: Spawner) {
     info!("number17 start");
@@ -143,9 +123,6 @@ async fn main(spawner: Spawner) {
     config.lfclk_source = embassy_nrf::config::LfclkSource::ExternalXtal;
     config.dcdc.reg1 = true;
     let p = embassy_nrf::init(config);
-
-    // Latched reset causes from the POWER peripheral (nRF52832 RESETREAS).
-    let resetreas = unsafe { core::ptr::read_volatile(0x4000_0400 as *const u32) };
 
     // P0.10: PMOS gate, low = ON. The OLED shares this rail, so keep it on.
     let pmos = Output::new(p.P0_10, Level::Low, OutputDrive::Standard);
@@ -159,11 +136,6 @@ async fn main(spawner: Spawner) {
     // LED2 is no longer used as an OLED diagnostic; keep it off.
     let led2 = Output::new(p.P0_24, Level::Low, OutputDrive::Standard);
     led2.persist();
-
-    // Diagnostic: keep LED1 solid ON while the firmware is alive.
-    let mut led1 = Output::new(p.P0_23, Level::High, OutputDrive::Standard);
-    led1.set_high();
-    led1.persist();
 
     // Initialize the OLED before MPSL/BLE starts.
     static TX_BUF: StaticCell<[u8; 256]> = StaticCell::new();
@@ -195,7 +167,7 @@ async fn main(spawner: Spawner) {
         .into_buffered_graphics_mode();
     let _ = DisplayConfigAsync::init(&mut display).await;
     let _ = display.set_display_on(true).await;
-    show_stage(&mut display, "1", resetreas).await;
+    spawner.spawn(tasks::display_task(display).unwrap());
 
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
     let lfclk_cfg = mpsl::raw::mpsl_clock_lfclk_cfg_t {
@@ -237,7 +209,6 @@ async fn main(spawner: Spawner) {
     let adc_pin = p.P0_02.degrade_saadc();
     let saadc = init_adc(adc_pin, p.SAADC);
     saadc.calibrate().await;
-    show_stage(&mut display, "2", resetreas).await;
 
     // EC11 on P0.11/P0.09. Pin order is swapped so clockwise = volume up.
     // DetentPhase emits one event per detent and suppresses contact bounce.
@@ -281,7 +252,6 @@ async fn main(spawner: Spawner) {
         &per_key_config,
     )
     .await;
-    show_stage(&mut display, "3", resetreas).await;
 
     let debouncer = DefaultDebouncer::new();
     let mut matrix = Matrix::<_, _, _, { keymap::ROW }, { keymap::COL }, true>::new(
@@ -304,12 +274,18 @@ async fn main(spawner: Spawner) {
     );
     let mut batt_proc = BatteryProcessor::new(2000, 2806);
 
-    show_stage(&mut display, "4", resetreas).await;
+    // LED1 boot blink.
+    let led1 = Output::new(p.P0_23, Level::Low, OutputDrive::Standard);
+    spawner.spawn(boot_blink(led1).unwrap());
 
-    // Diagnostic D2: only display_task + core RMK tasks, no custom
-    // layer/battery/led/activity/settings tasks and no watchdog.
-    show_stage(&mut display, "CORE", resetreas).await;
-    spawner.spawn(tasks::display_task(display).unwrap());
+    // OLED status / settings / sleep-timeout support tasks.
+    spawner.spawn(tasks::layer_task().unwrap());
+    spawner.spawn(tasks::battery_task().unwrap());
+    spawner.spawn(tasks::led_task().unwrap());
+    spawner.spawn(tasks::activity_task().unwrap());
+    spawner.spawn(tasks::settings_task().unwrap());
+
+    let mut watchdog_runner = Nrf52Watchdog::default_runner(p.WDT);
 
     run_all!(
         matrix,
@@ -318,7 +294,8 @@ async fn main(spawner: Spawner) {
         storage,
         ble_transport,
         batt_proc,
-        keyboard
+        keyboard,
+        watchdog_runner
     )
     .await;
 }
