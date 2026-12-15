@@ -53,7 +53,7 @@ MO(1)   /        *        -
 0 (2U wide)      .
 ```
 
-EC11 rotate = volume up/down; EC11 push = `No`.
+EC11 rotate = volume up/down; EC11 push = MUTE (`AudioMute`).
 
 ### L1 — function layer (hold MO(1))
 

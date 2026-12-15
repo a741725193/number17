@@ -42,7 +42,7 @@
 | `0`（2U 宽） | 数字 `0`（`Kp0`） |
 | `.` | 小数点（`KpDot`） |
 | EC11 旋转 | 顺时针音量加，逆时针音量减 |
-| EC11 按下 | L0 无功能 |
+| EC11 按下 | 静音（`AudioMute`） |
 
 > 需要输入数字时请确认电脑的 NumLock 已开启，否则小键盘会被系统识别为方向/导航键。
 
@@ -53,7 +53,7 @@
 | 8 上方 `/` | 上一首 | `MediaPrevTrack` |
 | 9 上方 `*` | 下一首 | `MediaNextTrack` |
 | `-` | 播放 / 暂停 | `MediaPlayPause` |
-| EC11 按下 | 静音 | `AudioMute` |
+| EC11 按下 | 静音（与 L0 相同） | `AudioMute` |
 | `7` | NumLock | `NumLock` |
 | `8` | Tab | `Tab` |
 | `9` | Delete | `Delete` |

@@ -58,7 +58,7 @@ See [docs/layout.md](docs/layout.md), [docs/layout.svg](docs/layout.svg), and th
 - RMK 0.9.0 with local patches in `third_party/rmk/`; BLE-only (no USB), 3 BLE profiles (BT0/BT1/BT2).
 - Vial host protocol over BLE.
 - 6 layers: L0 base numpad, L1 function layer (`MO(1)`), L2–L5 reserved.
-- EC11: custom `DetentPhase` (one event per detent + debounce), clockwise = volume up.
+- EC11: custom `DetentPhase` (one event per detent + debounce), clockwise = volume up, push = Mute (on both L0 and L1).
 - OLED 32×128 status page:
   - `BT`, connection state `CONN / ADV / OFF`, channels `0 1 2`
   - active channel inverted; bonded/paired channel has an underline

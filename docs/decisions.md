@@ -9,7 +9,7 @@
 - `0` switch at `(4,1)` (2U cap spans `(4,0)`–`(4,1)`); `+` at `(1,3)` (2U tall); `Enter` at `(3,3)` (2U tall); EC11 push electrically `(2,3)`, drawn right of `-`.
 - Power switch on the side: slide down = ON, up = OFF.
 - 6 layers: L0 base numpad, L1 function layer (`MO(1)` at `(0,0)`), L2–L5 reserved.
-- L0: base numpad keys; `0` is `Kp0`; EC11 rotation = `AudioVolUp` clockwise / `AudioVolDown` counter-clockwise; EC11 push = `No`.
+- L0: base numpad keys; `0` is `Kp0`; EC11 rotation = `AudioVolUp` clockwise / `AudioVolDown` counter-clockwise; EC11 push = `AudioMute`.
 - L1:
   - `(0,1)` `/` above 8 = `MediaPrevTrack`; `(0,2)` `*` above 9 = `MediaNextTrack`; `(0,3)` `-` = `MediaPlayPause`; EC11 push = `AudioMute`
   - `(1,0)` 7 = `NumLock`; `(1,1)` 8 = `Tab`; `(1,2)` 9 = `Delete`; `(1,3)` `+` = `Backspace`

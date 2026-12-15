@@ -35,8 +35,8 @@
   <text x="293" y="101" class="big">-</text>
 
   <rect x="334" y="65" width="70" height="62" class="ec11"/>
-  <text x="369" y="90" class="big">EC11</text>
-  <text x="369" y="106" class="hint">按下（无功能）</text>
+  <text x="369" y="92" class="big">MUTE</text>
+  <text x="369" y="110" class="hint">EC11 按下</text>
 
   <!-- ROW1 -->
   <rect x="30" y="135" width="70" height="62" class="key"/>

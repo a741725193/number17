@@ -13,7 +13,7 @@ pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
         layer!([
             [mo!(1),           k!(KpSlash),    k!(KpAsterisk), k!(KpMinus)],
             [k!(Kp7),          k!(Kp8),        k!(Kp9),        k!(KpPlus)],
-            [k!(Kp4),          k!(Kp5),        k!(Kp6),        a!(No)],
+            [k!(Kp4),          k!(Kp5),        k!(Kp6),        k!(AudioMute)],
             [k!(Kp1),          k!(Kp2),        k!(Kp3),        k!(KpEnter)],
             [a!(No),           k!(Kp0),        k!(KpDot),      a!(No)]
         ]),
