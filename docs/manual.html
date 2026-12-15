@@ -434,7 +434,10 @@
 <li>固件文件：</li>
 <li>正式固件：<strong><code>numpad17.hex</code></strong> / <code>numpad17.bin</code></li>
 <li>EC11 调试固件：<code>numpad17_ec11debug.hex</code>（按键输出 <code>1</code> / <code>2</code> 用于测试编码器）</li>
-<li>烧录方式：SWD（J-Link）烧录 <code>numpad17.hex</code> 到 nRF52832。</li>
+<li>烧录方式：使用 <strong>J-Link OB</strong> 或 <strong>J-Link V9 / V10</strong> 下载器，通过 SWD 烧录 <code>numpad17.hex</code> 到 nRF52832。</li>
+<li>烧录接口：位于 <strong>0 键旁边</strong>，为 <strong>4PIN、2.54 mm 间距</strong>的排孔。</li>
+<li>从下到上依次为：<strong>GND、SWCLK、SWDIO、VCC</strong>。</li>
+<li>其中<strong>方形排针孔是 GND</strong>，其余引脚可按此顺序依次判断。</li>
 <li>当前配置：</li>
 <li>6 层键图（L0 基础，L1 功能，L2–L5 预留）</li>
 <li>3 个蓝牙通道</li>
