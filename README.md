@@ -64,10 +64,10 @@ See [docs/layout.md](docs/layout.md), [docs/layout.svg](docs/layout.svg), and th
   - active channel inverted; bonded/paired channel has an underline
   - layer `L0`–`L5`, battery percentage (`--%` until first reading)
   - `SLEEP` value `1h`–`9h` (default 1 h), `OLED` value `1m`/`10m`/…/`90m` (default 10 min)
-  - `DEB` value `2ms`–`15ms` (default 8 ms, changes via `DEBOUNCE_TIME`)
+  - `DEB` value `1ms`–`25ms` (default 8 ms, changes via `DEBOUNCE_TIME`)
   - `NLOCK` at bottom, inverted when host NumLock is on
 - SLEEP_TIME / OLED_TIME custom keys cycle values, show an inverted highlight for 1.5 s, and persist in flash.
-- DEBOUNCE_TIME custom key (`user!(8)`) cycles the matrix debounce time from 2–15 ms (default 8 ms, +1 ms per press); the setting takes effect immediately and persists in flash.
+- DEBOUNCE_TIME custom key (`user!(8)`) cycles the matrix debounce time from 1–25 ms (default 8 ms, +1 ms per press); the setting takes effect immediately and persists in flash.
 - OLED turns off after OLED_TIME without key/encoder activity; the first key wakes the screen and still sends its keycode.
 - Idle sleep after SLEEP_TIME (soft sleep); any key wakes and re-advertises. Advertising timeout is 10 minutes.
 - Battery ADC reports percentage via RMK `BatteryProcessor`.
@@ -80,7 +80,7 @@ Hold the top-left `MO(1)` key and press:
 
 - 8 up (`/` position) = Previous track; 9 up (`*` position) = Next track; `-` = Play/Pause; EC11 push = Mute
 - `7` = NumLock; `8` = Tab; `9` = Delete; `+` = Backspace
-- `4` = Calculator; `5` = MyComputer; `6` = DEBOUNCE_TIME (cycle 2–15 ms)
+- `4` = Calculator; `5` = MyComputer; `6` = DEBOUNCE_TIME (cycle 1–25 ms)
 - `1` = BT0; `2` = BT1; `3` = BT2; `Enter` = BT_CLEAR
 - `0` = OLED_TIME; `.` = SLEEP_TIME
 

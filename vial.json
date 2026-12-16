@@ -46,7 +46,7 @@
         },
         {
             "name": "DEBOUNCE_TIME",
-            "title": "Debounce time: cycle 2-15 ms",
+            "title": "Debounce time: cycle 1-25 ms",
             "shortName": "DEB\nTIME"
         }
     ],

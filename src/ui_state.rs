@@ -7,8 +7,8 @@ pub const SLEEP_STEPS: [u8; 9] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 pub const OLED_STEPS: [u8; 10] = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90];
 pub const DEFAULT_SLEEP_HOURS: u8 = 1;
 pub const DEFAULT_OLED_MINUTES: u8 = 10;
-pub const MIN_DEBOUNCE_MS: u8 = 2;
-pub const MAX_DEBOUNCE_MS: u8 = 15;
+pub const MIN_DEBOUNCE_MS: u8 = 1;
+pub const MAX_DEBOUNCE_MS: u8 = 25;
 pub const DEFAULT_DEBOUNCE_MS: u8 = 8;
 
 pub static LAYER: AtomicU8 = AtomicU8::new(0);

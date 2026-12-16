@@ -5,7 +5,7 @@
 - Keyboard/product name: `numpad17`; repository: `number17` (public under `a741725193`).
 - MCU: nRF52832, 512 KB flash / 64 KB RAM; DCDC enabled; 32 MHz + 32.768 kHz external crystals.
 - Firmware output files: `numpad17.hex` / `numpad17.bin` (CI builds only the main `number17` binary).
-- Matrix: 5 rows × 4 columns, COL2ROW; default 8 ms debounce, runtime-adjustable 2–15 ms via `DEBOUNCE_TIME` (`user!(8)`), persisted in flash.
+- Matrix: 5 rows × 4 columns, COL2ROW; default 8 ms debounce, runtime-adjustable 1–25 ms via `DEBOUNCE_TIME` (`user!(8)`), persisted in flash.
 - `0` switch at `(4,1)` (2U cap spans `(4,0)`–`(4,1)`); `+` at `(1,3)` (2U tall); `Enter` at `(3,3)` (2U tall); EC11 push electrically `(2,3)`, drawn right of `-`.
 - Power switch on the side: slide down = ON, up = OFF.
 - 6 layers: L0 base numpad, L1 function layer (`MO(1)` at `(0,0)`), L2–L5 reserved.
@@ -20,7 +20,7 @@
 - Timeouts:
   - `OLED_TIME`: 1 / 10 / 20 / 30 / 40 / 50 / 60 / 70 / 80 / 90 minutes, default 10 min; persist in flash.
   - `SLEEP_TIME`: 1–9 hours, default 1 h; persist in flash.
-  - `DEBOUNCE_TIME`: 2–15 ms, default 8 ms, +1 ms per press cycling; takes effect immediately and persists in flash.
+  - `DEBOUNCE_TIME`: 1–25 ms, default 8 ms, +1 ms per press cycling; takes effect immediately and persists in flash.
   - BLE advertising timeout: 10 minutes (600 s), then sleep.
   - Soft sleep (Plan A): OLED off + RMK sleep state; no System OFF; first key wakes and is sent normally.
 - OLED: 0.91" 128×32 SSD1306, I2C, no reset pin, Rotate270 (32×128 vertical canvas).
@@ -28,7 +28,7 @@
   - top block starts with `CONN`/`ADV`/`OFF` at y=2 (no `BT` title), channels `0 1 2` at y=10 with bond underlines at y=21
   - active channel inverted; bonded/paired channel has a short underline
   - layer `L0`–`L5` at y=26 with 17 px underline at y=35; battery `xx%`/`--%` at y=40 with underline at y=49
-  - `SLEEP` at y=54 with value at y=63; `OLED` at y=74 with value at y=83; `DEB` at y=94 with debounce value at y=103 in ms (e.g. `8ms`, `15ms`)
+  - `SLEEP` at y=54 with value at y=63; `OLED` at y=74 with value at y=83; `DEB` at y=94 with debounce value at y=103 in ms (e.g. `1ms`, `8ms`, `25ms`)
   - changing a setting shows an inverted box for 1.5 s (sleep/OLED/debounce)
   - `NLOCK` stays at bottom y=114–126 framed by lines; inverted when host NumLock is on
   - 7 modules separated by 4 px gaps, top margin 2 px, bottom margin 1 px; no Caps Lock/WPM/modifier/RSSI display

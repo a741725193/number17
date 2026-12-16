@@ -132,7 +132,7 @@
 
   <rect x="667" y="205" width="70" height="62" class="fn"/>
   <text x="702" y="230" class="big">DEB</text>
-  <text x="702" y="247" class="hint">防抖时间</text>
+  <text x="702" y="247" class="hint">1–25ms</text>
 
   <!-- ROW3 -->
   <rect x="515" y="275" width="70" height="62" class="fn"/>

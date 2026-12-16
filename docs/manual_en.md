@@ -124,7 +124,7 @@ For example, if the current channel is 0 and channels 0 and 1 are paired: `0` is
 |---|---|
 | `SLEEP` + `1h` ~ `9h` | Idle auto-sleep time, default `1h` (1 hour); press `L1 + .` to add 1 hour and wrap around |
 | `OLED` + `1m` / `10m` / … / `90m` | Idle auto screen-off time, default `10m` (10 minutes); press `L1 + 0` to cycle |
-| `DEB` + `2ms` ~ `15ms` | Key debounce time, default `8ms`; press `L1 + 6` (`DEBOUNCE_TIME`) to add 1 ms and cycle, wrapping from 15 ms back to 2 ms |
+| `DEB` + `1ms` ~ `25ms` | Key debounce time, default `8ms`; press `L1 + 6` (`DEBOUNCE_TIME`) to add 1 ms and cycle, wrapping from 25 ms back to 1 ms |
 | Value inverted for about 1.5 seconds | The setting was just changed via `SLEEP_TIME` / `OLED_TIME` / `DEBOUNCE_TIME` and will be saved to the keyboard automatically |
 
 ### 4.4 Bottom NLOCK
@@ -158,14 +158,14 @@ The following keycodes are available in Vial's **CUSTOM** area and can be bound 
 | `BT_CLEAR` | `user!(5)` | Clear pairing for the current Bluetooth channel and restart advertising (re-pair on the host) |
 | `SLEEP_TIME` | `user!(6)` | Cycle sleep time: 1–9 hours (default 1h) |
 | `OLED_TIME` | `user!(7)` | Cycle screen-off time: 1 / 10 / 20 / … / 90 minutes (default 10m) |
-| `DEBOUNCE_TIME` | `user!(8)` | Cycle key debounce time: 2–15 ms (default 8 ms, +1 ms per press, wraps) |
+| `DEBOUNCE_TIME` | `user!(8)` | Cycle key debounce time: 1–25 ms (default 8 ms, +1 ms per press, wraps) |
 
 Notes:
 
 - `BT0/BT1/BT2` switch directly to the corresponding channel; if that channel has no saved pairing, it stays in `ADV` advertising state waiting for a host connection.
 - `BT_CLEAR` clears the saved pairing for the current channel; the line under that channel on the OLED disappears, and you need to pair again in the system Bluetooth settings.
 - Changes to `SLEEP_TIME` and `OLED_TIME` take effect immediately and are **saved across power loss**, so the settings are kept after the next power-on.
-- `DEBOUNCE_TIME` takes effect immediately and is **saved across power loss**; each press adds 1 ms and wraps from 15 ms back to 2 ms (default 8 ms).
+- `DEBOUNCE_TIME` takes effect immediately and is **saved across power loss**; each press adds 1 ms and wraps from 25 ms back to 1 ms (default 8 ms).
 - `BT_NEXT` / `BT_PREV` are not assigned to any physical key on L1 by default; you can bind them in Vial as needed.
 
 ---
@@ -203,7 +203,7 @@ Notes:
 - Current configuration:
   - 6 layers (L0 base, L1 function, L2–L5 reserved)
   - 3 Bluetooth channels
-  - Matrix debounce default 8 ms (adjustable 2–15 ms via `DEBOUNCE_TIME`)
+  - Matrix debounce default 8 ms (adjustable 1–25 ms via `DEBOUNCE_TIME`)
   - Macro space 256 bytes, Tap Dance 16 entries, Fork 4 entries
   - Advertising timeout 10 minutes; sleep/screen-off times are adjustable and saved across power loss
 

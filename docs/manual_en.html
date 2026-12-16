@@ -312,8 +312,8 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 <td>Idle auto screen-off time, default <code>10m</code> (10 minutes); press <code>L1 + 0</code> to cycle</td>
 </tr>
 <tr>
-<td><code>DEB</code> + <code>2ms</code> ~ <code>15ms</code></td>
-<td>Key debounce time, default <code>8ms</code>; press <code>L1 + 6</code> (<code>DEBOUNCE_TIME</code>) to add 1 ms and cycle, wrapping from 15 ms back to 2 ms</td>
+<td><code>DEB</code> + <code>1ms</code> ~ <code>25ms</code></td>
+<td>Key debounce time, default <code>8ms</code>; press <code>L1 + 6</code> (<code>DEBOUNCE_TIME</code>) to add 1 ms and cycle, wrapping from 25 ms back to 1 ms</td>
 </tr>
 <tr>
 <td>Value inverted for about 1.5 seconds</td>
@@ -403,7 +403,7 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 <tr>
 <td><code>DEBOUNCE_TIME</code></td>
 <td><code>user!(8)</code></td>
-<td>Cycle key debounce time: 2–15 ms (default 8 ms, +1 ms per press, wraps)</td>
+<td>Cycle key debounce time: 1–25 ms (default 8 ms, +1 ms per press, wraps)</td>
 </tr>
 </tbody>
 </table>
@@ -412,7 +412,7 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 <li><code>BT0/BT1/BT2</code> switch directly to the corresponding channel; if that channel has no saved pairing, it stays in <code>ADV</code> advertising state waiting for a host connection.</li>
 <li><code>BT_CLEAR</code> clears the saved pairing for the current channel; the line under that channel on the OLED disappears, and you need to pair again in the system Bluetooth settings.</li>
 <li>Changes to <code>SLEEP_TIME</code> and <code>OLED_TIME</code> take effect immediately and are <strong>saved across power loss</strong>, so the settings are kept after the next power-on.</li>
-<li><code>DEBOUNCE_TIME</code> takes effect immediately and is <strong>saved across power loss</strong>; each press adds 1 ms and wraps from 15 ms back to 2 ms (default 8 ms).</li>
+<li><code>DEBOUNCE_TIME</code> takes effect immediately and is <strong>saved across power loss</strong>; each press adds 1 ms and wraps from 25 ms back to 1 ms (default 8 ms).</li>
 <li><code>BT_NEXT</code> / <code>BT_PREV</code> are not assigned to any physical key on L1 by default; you can bind them in Vial as needed.</li>
 </ul>
 <hr />
@@ -448,7 +448,7 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 <li>Current configuration:</li>
 <li>6 layers (L0 base, L1 function, L2–L5 reserved)</li>
 <li>3 Bluetooth channels</li>
-<li>Matrix debounce default 8 ms (adjustable 2–15 ms via <code>DEBOUNCE_TIME</code>)</li>
+<li>Matrix debounce default 8 ms (adjustable 1–25 ms via <code>DEBOUNCE_TIME</code>)</li>
 <li>Macro space 256 bytes, Tap Dance 16 entries, Fork 4 entries</li>
 <li>Advertising timeout 10 minutes; sleep/screen-off times are adjustable and saved across power loss</li>
 </ul>

@@ -69,7 +69,7 @@
       <div class="row">
         <button class="primary" onclick="cycleSleep()">切换 SLEEP_TIME（1–9 小时）</button>
         <button class="primary" onclick="cycleOled()">切换 OLED_TIME（1/10/…/90 分钟）</button>
-        <button class="primary" onclick="cycleDebounce()">切换 DEBOUNCE_TIME（2–15 ms）</button>
+        <button class="primary" onclick="cycleDebounce()">切换 DEBOUNCE_TIME（1–25 ms）</button>
       </div>
       <div class="hint" style="margin-top:8px">
         L1 层 8 上方的键 = SLEEP_TIME（<code>user!(6)</code>），9 上方的键 = OLED_TIME（<code>user!(7)</code>）；DEBOUNCE_TIME（<code>user!(8)</code>）可在 Vial 中绑定。切换时对应数值会反色高亮约 1.5 秒；SLEEP_TIME 单位是小时，OLED_TIME 单位是分钟，DEBOUNCE_TIME 单位是毫秒（ms）。
@@ -96,7 +96,7 @@
         · 实际屏幕是 128×32 横向面板，Rotate270 后按 32×128 纵向坐标绘制。<br>
         · 已删除顶部 BT 字样：连接状态 CONN/ADV/OFF 直接位于最顶部（y=2），通道 0/1/2 紧随其下（y=10，下划线 y=21）。<br>
         · 层 L0–L5（y=26）、电量（y=40）、SLEEP（y=54）、OLED（y=74）模块整体上移。<br>
-        · 新增 DEB 模块（y=94）：上方显示 DEB 三个字母，下方显示当前防抖时间，单位 ms（如 8ms / 15ms）。<br>
+        · 新增 DEB 模块（y=94）：上方显示 DEB 三个字母，下方显示当前防抖时间，单位 ms（范围 1–25 ms，如 1ms / 8ms / 25ms）。<br>
         · 7 个模块（顶部蓝牙区、层、电量、SLEEP、OLED、DEB、NLOCK）之间等间距 4 像素，上留 2 像素、下留 1 像素。<br>
         · NLOCK 仍在屏幕最底部（框线 y=114 / y=126，文字/反色条 y=117），锁定后整条反色。<br>
         · 层和电量百分比各占一排，下边横线等宽（17 像素）。<br>
@@ -355,7 +355,7 @@ function cycleOled() {
 }
 
 function cycleDebounce() {
-  state.debounceMs = state.debounceMs >= 15 ? 2 : state.debounceMs + 1;
+  state.debounceMs = state.debounceMs >= 25 ? 1 : state.debounceMs + 1;
   setFocus('deb');
   draw();
 }
