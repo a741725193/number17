@@ -25,6 +25,7 @@ pub enum UiEvent {
     Redraw,
     FocusSleep,
     FocusOled,
+    FocusDebounce,
 }
 
 pub static UI_EVENTS: Channel<RawMutex, UiEvent, 16> = Channel::new();

@@ -15,7 +15,7 @@ use rmk::types::battery::BatteryStatus;
 use rmk::types::ble::BleState;
 use ssd1306::Ssd1306Async;
 
-use crate::oled_ui::{self, FOCUS_NONE, FOCUS_OLED, FOCUS_SLEEP, OledDisplay, UiSnapshot};
+use crate::oled_ui::{self, FOCUS_DEBOUNCE, FOCUS_NONE, FOCUS_OLED, FOCUS_SLEEP, OledDisplay, UiSnapshot};
 use crate::ui_state::{
     BATTERY, DEBOUNCE_MS, DEFAULT_DEBOUNCE_MS, LAYER, NUM_LOCK, OLED_MINUTES, SLEEP_HOURS, UI_EVENTS, UiEvent,
     next_debounce_ms, next_oled_minutes, next_sleep_hours, valid_debounce_ms, valid_oled_minutes, valid_sleep_hours,
@@ -130,6 +130,7 @@ pub async fn settings_task() -> ! {
                             oled_minutes: OLED_MINUTES.load(Ordering::Relaxed),
                             debounce_ms: next,
                         });
+                        let _ = UI_EVENTS.try_send(UiEvent::FocusDebounce);
                     }
                     _ => {}
                 }
@@ -168,6 +169,11 @@ pub async fn display_task(mut display: OledDisplay) -> ! {
                     UiEvent::FocusOled => {
                         last_activity = now;
                         focus = FOCUS_OLED;
+                        focus_until = Some(now + Duration::from_millis(FOCUS_DURATION_MS));
+                    }
+                    UiEvent::FocusDebounce => {
+                        last_activity = now;
+                        focus = FOCUS_DEBOUNCE;
                         focus_until = Some(now + Duration::from_millis(FOCUS_DURATION_MS));
                     }
                     UiEvent::Redraw => {}
@@ -214,6 +220,7 @@ pub async fn display_task(mut display: OledDisplay) -> ! {
             num_lock: NUM_LOCK.load(Ordering::Relaxed),
             sleep_hours: SLEEP_HOURS.load(Ordering::Relaxed),
             oled_minutes: OLED_MINUTES.load(Ordering::Relaxed),
+            debounce_ms: DEBOUNCE_MS.load(Ordering::Relaxed),
             focus,
         };
         if last_snapshot != Some(snapshot) {

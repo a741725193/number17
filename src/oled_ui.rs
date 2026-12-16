@@ -22,6 +22,7 @@ const OFF: BinaryColor = BinaryColor::Off;
 pub const FOCUS_NONE: u8 = 0;
 pub const FOCUS_SLEEP: u8 = 1;
 pub const FOCUS_OLED: u8 = 2;
+pub const FOCUS_DEBOUNCE: u8 = 3;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct UiSnapshot {
@@ -35,7 +36,8 @@ pub struct UiSnapshot {
     pub num_lock: bool,
     pub sleep_hours: u8,
     pub oled_minutes: u8,
-    /// 0 = none, 1 = sleep value highlighted, 2 = OLED value highlighted.
+    pub debounce_ms: u8,
+    /// 0 = none, 1 = sleep value highlighted, 2 = OLED value highlighted, 3 = debounce value highlighted.
     pub focus: u8,
 }
 
@@ -59,6 +61,7 @@ fn glyph(ch: u8) -> [u8; 7] {
         b'F' => [0x1f, 0x10, 0x10, 0x1e, 0x10, 0x10, 0x10],
         b'h' => [0x10, 0x10, 0x1e, 0x11, 0x11, 0x11, 0x11],
         b'm' => [0x00, 0x00, 0x1a, 0x15, 0x15, 0x15, 0x15],
+        b's' => [0x00, 0x00, 0x0f, 0x10, 0x0e, 0x01, 0x1e],
         b'-' => [0x00, 0x00, 0x00, 0x1f, 0x00, 0x00, 0x00],
         b'0' => [0x0e, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0e],
         b'1' => [0x04, 0x0c, 0x04, 0x04, 0x04, 0x04, 0x0e],
@@ -159,21 +162,38 @@ fn format_battery(level: Option<u8>, out: &mut [u8; 4]) -> usize {
     }
 }
 
+fn format_debounce(ms: u8, out: &mut [u8; 4]) -> usize {
+    let v = ms.min(99);
+    if v >= 10 {
+        out[0] = b'0' + v / 10;
+        out[1] = b'0' + v % 10;
+        out[2] = b'm';
+        out[3] = b's';
+        4
+    } else {
+        out[0] = b'0' + v;
+        out[1] = b'm';
+        out[2] = b's';
+        3
+    }
+}
+
 pub fn render<D: DrawTarget<Color = BinaryColor>>(display: &mut D, state: &UiSnapshot) {
     fill_rect(display, 0, 0, 32, 128, OFF);
 
-    // Top block: BT / connection status / channels 0,1,2 with bond underlines.
-    draw_text_centered(display, b"BT", 2, ON);
+    // Top block: connection status and channels 0,1,2 (no BT title).
+    // 7 modules with 4 px gaps: top block y=2..21, layer 26..35,
+    // battery 40..49, SLEEP 54..69, OLED 74..89, DEB 94..109, NLOCK 114..126.
     let conn: &[u8] = match state.ble_state {
         2 => b"CONN",
         1 => b"ADV",
         _ => b"OFF",
     };
-    draw_text_centered(display, conn, 11, ON);
+    draw_text_centered(display, conn, 2, ON);
 
     for i in 0..3u8 {
         let x = i as i32 * 11;
-        let y = 20;
+        let y = 10;
         let active = i == state.active_profile;
         if active {
             fill_rect(display, x, y, 10, 10, ON);
@@ -187,22 +207,22 @@ pub fn render<D: DrawTarget<Color = BinaryColor>>(display: &mut D, state: &UiSna
 
     // Layer with 17 px underline.
     let layer_text = [b'L', b'0' + state.layer.min(9)];
-    draw_text_centered(display, &layer_text, 38, ON);
-    hline(display, 7, 23, 47, ON);
+    draw_text_centered(display, &layer_text, 26, ON);
+    hline(display, 7, 23, 35, ON);
 
     // Battery with same-width underline.
     let mut battery_text = [b' '; 4];
     let battery_len = format_battery(state.battery, &mut battery_text);
-    draw_text_centered(display, &battery_text[..battery_len], 54, ON);
-    hline(display, 7, 23, 63, ON);
+    draw_text_centered(display, &battery_text[..battery_len], 40, ON);
+    hline(display, 7, 23, 49, ON);
 
     // SLEEP_TIME value.
-    draw_text_centered(display, b"SLEEP", 70, ON);
+    draw_text_centered(display, b"SLEEP", 54, ON);
     let sleep_value = [b'0' + state.sleep_hours, b'h'];
-    draw_value_centered(display, &sleep_value, 79, state.focus == FOCUS_SLEEP);
+    draw_value_centered(display, &sleep_value, 63, state.focus == FOCUS_SLEEP);
 
     // OLED_TIME value.
-    draw_text_centered(display, b"OLED", 92, ON);
+    draw_text_centered(display, b"OLED", 74, ON);
     let mut oled_value = [0u8; 3];
     let oled_len = if state.oled_minutes >= 10 {
         oled_value[0] = b'0' + state.oled_minutes / 10;
@@ -214,7 +234,13 @@ pub fn render<D: DrawTarget<Color = BinaryColor>>(display: &mut D, state: &UiSna
         oled_value[1] = b'm';
         2
     };
-    draw_value_centered(display, &oled_value[..oled_len], 101, state.focus == FOCUS_OLED);
+    draw_value_centered(display, &oled_value[..oled_len], 83, state.focus == FOCUS_OLED);
+
+    // DEBOUNCE_TIME value with ms unit.
+    draw_text_centered(display, b"DEB", 94, ON);
+    let mut debounce_value = [b' '; 4];
+    let debounce_len = format_debounce(state.debounce_ms, &mut debounce_value);
+    draw_value_centered(display, &debounce_value[..debounce_len], 103, state.focus == FOCUS_DEBOUNCE);
 
     // NLOCK framed by a line above and below.
     hline(display, 1, 30, 114, ON);

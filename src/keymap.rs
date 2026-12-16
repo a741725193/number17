@@ -21,7 +21,7 @@ pub const fn get_default_keymap() -> [[[KeyAction; COL]; ROW]; NUM_LAYER] {
         layer!([
             [a!(Transparent), k!(MediaPrevTrack), k!(MediaNextTrack), k!(MediaPlayPause)],
             [k!(NumLock),     k!(Tab),            k!(Delete),          k!(Backspace)],
-            [k!(Calculator),  k!(MyComputer),     k!(AudioMute),       k!(AudioMute)],
+            [k!(Calculator),  k!(MyComputer),     user!(8),            k!(AudioMute)],
             [user!(0),        user!(1),           user!(2),            user!(5)],
             [a!(Transparent), user!(7),           user!(6),            a!(Transparent)]
         ]),

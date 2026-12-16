@@ -69,9 +69,10 @@
       <div class="row">
         <button class="primary" onclick="cycleSleep()">切换 SLEEP_TIME（1–9 小时）</button>
         <button class="primary" onclick="cycleOled()">切换 OLED_TIME（1/10/…/90 分钟）</button>
+        <button class="primary" onclick="cycleDebounce()">切换 DEBOUNCE_TIME（2–15 ms）</button>
       </div>
       <div class="hint" style="margin-top:8px">
-        L1 层 8 上方的键 = SLEEP_TIME（<code>user!(6)</code>），9 上方的键 = OLED_TIME（<code>user!(7)</code>）。切换时对应数值会反色高亮约 1.5 秒；SLEEP_TIME 单位是小时，OLED_TIME 单位是分钟。
+        L1 层 8 上方的键 = SLEEP_TIME（<code>user!(6)</code>），9 上方的键 = OLED_TIME（<code>user!(7)</code>）；DEBOUNCE_TIME（<code>user!(8)</code>）可在 Vial 中绑定。切换时对应数值会反色高亮约 1.5 秒；SLEEP_TIME 单位是小时，OLED_TIME 单位是分钟，DEBOUNCE_TIME 单位是毫秒（ms）。
       </div>
     </div>
 
@@ -93,15 +94,14 @@
       <h2>说明</h2>
       <div class="hint">
         · 实际屏幕是 128×32 横向面板，Rotate270 后按 32×128 纵向坐标绘制。<br>
-        · 顶部 BT 恢复普通大小；3 个通道横排 0/1/2（对应 BT0/BT1/BT2）：反色 = 当前通道，有连接的通道数字下方显示一条横线。<br>
-        · 顶部模块：BT 下方是连接状态 CONN/ADV/OFF，再下方是通道 0/1/2（有连接/配对的通道下方有横线，3 个通道分别显示）。<br>
-        · 6 个模块（顶部模块、层、电量、SLEEP、OLED、NLOCK）之间等间距 6 像素，上留 2 像素、下留 1 像素。<br>
-        · NLOCK 在屏幕底部，上下各有一条横线；锁定后整条反色。<br>
-        · 层 L0/L1 和电量百分比各占一排（上下分开），两排下边的横线等宽（17 像素）。<br>
-        · NLOCK 放在屏幕最底部；未锁定普通显示，锁定后整条反色。<br>
-        · OLED 时间下方显示连接状态（CONN/ADV/OFF），下方留空。<br>
-        · L0 的 0 为数字 0；按住 MO(1) 进入 L1 后，0 位置为 BT_CLEAR，8 上方为 SLEEP_TIME，9 上方为 OLED_TIME。<br>
-        · 实际屏幕宽度只有 32 像素，"SLEEP 10" 放不下一行，所以标签和数值分两行显示。
+        · 已删除顶部 BT 字样：连接状态 CONN/ADV/OFF 直接位于最顶部（y=2），通道 0/1/2 紧随其下（y=10，下划线 y=21）。<br>
+        · 层 L0–L5（y=26）、电量（y=40）、SLEEP（y=54）、OLED（y=74）模块整体上移。<br>
+        · 新增 DEB 模块（y=94）：上方显示 DEB 三个字母，下方显示当前防抖时间，单位 ms（如 8ms / 15ms）。<br>
+        · 7 个模块（顶部蓝牙区、层、电量、SLEEP、OLED、DEB、NLOCK）之间等间距 4 像素，上留 2 像素、下留 1 像素。<br>
+        · NLOCK 仍在屏幕最底部（框线 y=114 / y=126，文字/反色条 y=117），锁定后整条反色。<br>
+        · 层和电量百分比各占一排，下边横线等宽（17 像素）。<br>
+        · L0 的 0 为数字 0；按住 MO(1) 进入 L1 后，0 位置为 OLED_TIME，. 位置为 SLEEP_TIME。<br>
+        · 实际屏幕宽度只有 32 像素，标签和数值分两行显示。
       </div>
     </div>
   </div>
@@ -132,6 +132,7 @@ const FONT = {
   'U': ['10001','10001','10001','10001','10001','10001','01110'],
   'h': ['10000','10000','11110','10001','10001','10001','10001'],
   'm': ['00000','00000','11010','10101','10101','10101','10101'],
+  's': ['00000','00000','01111','10000','01110','00001','11110'],
   'V': ['10001','10001','10001','10001','10001','01010','00100'],
   '.': ['00000','00000','00000','00000','00000','01100','01100'],
   '0': ['01110','10001','10011','10101','11001','10001','01110'],
@@ -197,8 +198,9 @@ const state = {
   numLock: false,
   sleepHours: 1,
   oledMinutes: 10,
+  debounceMs: 8,
   screenOn: true,
-  focus: null, // 'sleep' | 'oled' | null
+  focus: null, // 'sleep' | 'oled' | 'deb' | null
 };
 
 function linkTextShort() {
@@ -240,36 +242,39 @@ function draw() {
     return;
   }
 
-  // Vertical layout: 6 modules separated by equal 6 px gaps.
-  // Top margin 2 px (rows 0-1), bottom margin 1 px (row 127).
-  // Top block y=2..31 (BT 2..8, CONN 11..17, channels 20..31),
-  // layer y=38..47, battery y=54..63, SLEEP y=70..85, OLED y=92..107,
-  // NLOCK framed module y=114..126 (line, bar/text, line).
+  // Vertical layout: 7 modules separated by equal 4 px gaps.
+  // Top margin 2 px, bottom margin 1 px (row 127).
+  // Top block y=2..21 (CONN/ADV/OFF 2..8, channels 10..21): no BT title.
+  // layer y=26..35, battery y=40..49, SLEEP y=54..69, OLED y=74..89,
+  // DEB y=94..109, NLOCK framed module y=114..126.
 
-  // Top block: BT, connection status, then channels 0/1/2
-  drawTextCentered('BT', 2, ON);
-  drawTextCentered(linkTextShort(), 11, ON);
-  drawChannelCell(0, 0, 20);
-  drawChannelCell(1, 11, 20);
-  drawChannelCell(2, 22, 20);
+  // Top block: connection status, then channels 0/1/2 (no BT title)
+  drawTextCentered(linkTextShort(), 2, ON);
+  drawChannelCell(0, 0, 10);
+  drawChannelCell(1, 11, 10);
+  drawChannelCell(2, 22, 10);
 
   // Layer text with 17 px underline
   const layerText = 'L' + state.layer;
-  drawTextCentered(layerText, 38, ON);
+  drawTextCentered(layerText, 26, ON);
   const lineX = Math.floor((32 - 17) / 2);
-  drawHLine(lineX, lineX + 16, 47, ON);
+  drawHLine(lineX, lineX + 16, 35, ON);
 
   // Battery with same-width 17 px underline
-  drawTextCentered(state.battery + '%', 54, ON);
-  drawHLine(lineX, lineX + 16, 63, ON);
+  drawTextCentered(state.battery + '%', 40, ON);
+  drawHLine(lineX, lineX + 16, 49, ON);
 
   // SLEEP_TIME
-  drawTextCentered('SLEEP', 70, ON);
-  drawValueCentered(state.sleepHours + 'h', 79, state.focus === 'sleep');
+  drawTextCentered('SLEEP', 54, ON);
+  drawValueCentered(state.sleepHours + 'h', 63, state.focus === 'sleep');
 
   // OLED_TIME
-  drawTextCentered('OLED', 92, ON);
-  drawValueCentered(state.oledMinutes + 'm', 101, state.focus === 'oled');
+  drawTextCentered('OLED', 74, ON);
+  drawValueCentered(state.oledMinutes + 'm', 83, state.focus === 'oled');
+
+  // DEBOUNCE_TIME module (DEB label + value in ms)
+  drawTextCentered('DEB', 94, ON);
+  drawValueCentered(state.debounceMs + 'ms', 103, state.focus === 'deb');
 
   // NLOCK framed by a line above and a line below
   drawHLine(1, 30, 114, ON);
@@ -294,7 +299,7 @@ function updateStatus() {
     当前通道：<b>BT${state.active}</b> · 连接：<b>${linkText}</b> · 本通道配对：${state.bonded[state.active] ? '<span class="on">有</span>' : '<span class="off">无</span>'}<br>
     通道状态：${chs}<br>
     层：<b>L${state.layer}</b> · 电量：<b>${state.battery}%</b> · NLOCK：<b>${state.numLock ? '锁定（反色）' : '未锁定'}</b><br>
-    SLEEP_TIME：<b>${state.sleepHours} 小时</b> · OLED_TIME：<b>${state.oledMinutes} 分钟</b><br>
+    SLEEP_TIME：<b>${state.sleepHours} 小时</b> · OLED_TIME：<b>${state.oledMinutes} 分钟</b> · DEBOUNCE_TIME：<b>${state.debounceMs} ms</b><br>
     屏幕：${state.screenOn ? '<span class="on">亮</span>' : '<span class="off">灭</span>'}
   `;
 }
@@ -346,6 +351,12 @@ function cycleOled() {
   const idx = OLED_STEPS.indexOf(state.oledMinutes);
   state.oledMinutes = OLED_STEPS[(idx + 1) % OLED_STEPS.length];
   setFocus('oled');
+  draw();
+}
+
+function cycleDebounce() {
+  state.debounceMs = state.debounceMs >= 15 ? 2 : state.debounceMs + 1;
+  setFocus('deb');
   draw();
 }
 

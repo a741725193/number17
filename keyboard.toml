@@ -43,7 +43,7 @@ name = "fn"
 keys = """
 _ MediaPrevTrack MediaNextTrack MediaPlayPause AudioMute
 NumLock Tab Delete Backspace
-Calculator MyComputer AudioMute
+Calculator MyComputer User8
 User0 User1 User2 User5
 User7 User6
 """
