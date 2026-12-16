@@ -127,14 +127,23 @@ For example, if the current channel is 0 and channels 0 and 1 are paired: `0` is
 | `DEB` + `1ms` ~ `25ms` | Key debounce time, default `8ms`; press `L1 + 6` (`DEBOUNCE_TIME`) to add 1 ms and cycle, wrapping from 25 ms back to 1 ms |
 | Value inverted for about 1.5 seconds | The setting was just changed via `SLEEP_TIME` / `OLED_TIME` / `DEBOUNCE_TIME` and will be saved to the keyboard automatically |
 
-### 4.4 Bottom NLOCK
+### 4.4 Debounce Time (DEB) and Switch Performance Testing
+
+- The `DEB` module on the screen shows the current key debounce time in `ms`; the default is `8ms`, adjustable from `1ms` to `25ms`.
+- Debounce filters contact bounce when a mechanical switch closes or opens. A lower value gives faster key response; a higher value tolerates more contact bounce.
+- **Better mechanical switch performance allows a lower debounce value**: new or healthy switches usually have clean contacts and stable return, so lower values such as 2–7 ms can be tried for faster response.
+- **Older or worn switches can use a higher debounce value**: switches with oxidized contacts or fatigued springs are more prone to double typing, chatter, jitter, or false triggers; increasing the value to 10–25 ms can help filter the bounce.
+- **Switch performance testing**: adjust the debounce value step by step from low to high and test the keys, watching for chatter, double triggers, missed presses, or occasional non-responses to roughly evaluate switch contact condition and consistency; it can also be used to compare different switches.
+- Note: lower or higher is not always better; choose a balance between response speed and stability for the actual switch condition. If a key chatters, try increasing debounce first.
+
+### 4.5 Bottom NLOCK
 
 | Display | Meaning |
 |---|---|
 | `NLOCK` normal display (lines above and below) | NumLock is currently **off** on the host |
 | `NLOCK` entire bar inverted (black text on white) | NumLock is currently **on** on the host (follows the computer's NumLock state) |
 
-### 4.5 Screen-Off and Wake Behavior
+### 4.6 Screen-Off and Wake Behavior
 
 - Any key press or EC11 rotation/press counts as activity and **lights the screen and resets both timers**.
 - After `OLED_TIME` (default 10 minutes) without activity, the OLED turns off and the screen goes black (the keyboard and Bluetooth still work).

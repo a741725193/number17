@@ -321,7 +321,16 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 </tr>
 </tbody>
 </table>
-<h3>4.4 Bottom NLOCK</h3>
+<h3>4.4 Debounce Time (DEB) and Switch Performance Testing</h3>
+<ul>
+<li>The <code>DEB</code> module on the screen shows the current key debounce time in <code>ms</code>; the default is <code>8ms</code>, adjustable from <code>1ms</code> to <code>25ms</code>.</li>
+<li>Debounce filters contact bounce when a mechanical switch closes or opens. A lower value gives faster key response; a higher value tolerates more contact bounce.</li>
+<li><strong>Better mechanical switch performance allows a lower debounce value</strong>: new or healthy switches usually have clean contacts and stable return, so lower values such as 2–7 ms can be tried for faster response.</li>
+<li><strong>Older or worn switches can use a higher debounce value</strong>: switches with oxidized contacts or fatigued springs are more prone to double typing, chatter, jitter, or false triggers; increasing the value to 10–25 ms can help filter the bounce.</li>
+<li><strong>Switch performance testing</strong>: adjust the debounce value step by step from low to high and test the keys, watching for chatter, double triggers, missed presses, or occasional non-responses to roughly evaluate switch contact condition and consistency; it can also be used to compare different switches.</li>
+<li>Note: lower or higher is not always better; choose a balance between response speed and stability for the actual switch condition. If a key chatters, try increasing debounce first.</li>
+</ul>
+<h3>4.5 Bottom NLOCK</h3>
 <table>
 <thead>
 <tr>
@@ -340,7 +349,7 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 </tr>
 </tbody>
 </table>
-<h3>4.5 Screen-Off and Wake Behavior</h3>
+<h3>4.6 Screen-Off and Wake Behavior</h3>
 <ul>
 <li>Any key press or EC11 rotation/press counts as activity and <strong>lights the screen and resets both timers</strong>.</li>
 <li>After <code>OLED_TIME</code> (default 10 minutes) without activity, the OLED turns off and the screen goes black (the keyboard and Bluetooth still work).</li>
