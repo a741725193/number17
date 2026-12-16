@@ -171,8 +171,8 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 </tr>
 <tr>
 <td><code>6</code></td>
-<td>Mute</td>
-<td><code>AudioMute</code></td>
+<td>Cycle key debounce time</td>
+<td><code>DEBOUNCE_TIME</code> (<code>user!(8)</code>)</td>
 </tr>
 <tr>
 <td><code>1</code></td>
@@ -210,19 +210,19 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 <hr />
 <h2>4. OLED Display Reference</h2>
 <p>The screen is a 0.91" 128×32 SSD1306 mounted vertically, with a 32×128 logical canvas. The main status page, from top to bottom:</p>
-<pre><code>        BT
-      CONN / ADV / OFF
-       0   1   2
-      ─   ─   ─
-         L0
-       ─────
-        82%
-       ─────
-       SLEEP
-         1h
+<pre><code>      CONN
+      0  1  2
+      ─  ─
+        L0
+      ─────
+       82%
+      ─────
+      SLEEP
+        1h
        OLED
-        10m
-         ▲
+       10m
+        DEB
+        8ms
   ─────────────
       NLOCK
   ─────────────
@@ -237,12 +237,8 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 </thead>
 <tbody>
 <tr>
-<td><code>BT</code></td>
-<td>Bluetooth status area title</td>
-</tr>
-<tr>
 <td><code>CONN</code></td>
-<td>Current channel is connected to a host (Connected)</td>
+<td>Current channel is connected to a host (Connected; shown directly at the top)</td>
 </tr>
 <tr>
 <td><code>ADV</code></td>
@@ -298,7 +294,7 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 </tr>
 </tbody>
 </table>
-<h3>4.3 Time Settings</h3>
+<h3>4.3 Time &amp; Debounce Settings</h3>
 <table>
 <thead>
 <tr>
@@ -316,8 +312,12 @@ GitHub: <a href="https://github.com/a741725193/number17">https://github.com/a741
 <td>Idle auto screen-off time, default <code>10m</code> (10 minutes); press <code>L1 + 0</code> to cycle</td>
 </tr>
 <tr>
+<td><code>DEB</code> + <code>2ms</code> ~ <code>15ms</code></td>
+<td>Key debounce time, default <code>8ms</code>; press <code>L1 + 6</code> (<code>DEBOUNCE_TIME</code>) to add 1 ms and cycle, wrapping from 15 ms back to 2 ms</td>
+</tr>
+<tr>
 <td>Value inverted for about 1.5 seconds</td>
-<td>The setting was just changed via <code>SLEEP_TIME</code> / <code>OLED_TIME</code> and will be saved to the keyboard automatically</td>
+<td>The setting was just changed via <code>SLEEP_TIME</code> / <code>OLED_TIME</code> / <code>DEBOUNCE_TIME</code> and will be saved to the keyboard automatically</td>
 </tr>
 </tbody>
 </table>

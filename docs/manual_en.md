@@ -60,7 +60,7 @@
 | `+` (2U tall) | Backspace | `Backspace` |
 | `4` | Open Calculator | `Calculator` |
 | `5` | Open My Computer / File Explorer | `MyComputer` |
-| `6` | Mute | `AudioMute` |
+| `6` | Cycle key debounce time | `DEBOUNCE_TIME` (`user!(8)`) |
 | `1` | Switch to Bluetooth channel 0 | `BT0` (`user!(0)`) |
 | `2` | Switch to Bluetooth channel 1 | `BT1` (`user!(1)`) |
 | `3` | Switch to Bluetooth channel 2 | `BT2` (`user!(2)`) |
@@ -77,19 +77,19 @@ All 17 physical keys have defined functions on L1; positions without switches pa
 The screen is a 0.91" 128×32 SSD1306 mounted vertically, with a 32×128 logical canvas. The main status page, from top to bottom:
 
 ```
-        BT
-      CONN / ADV / OFF
-       0   1   2
-      ─   ─   ─
-         L0
-       ─────
-        82%
-       ─────
-       SLEEP
-         1h
+      CONN
+      0  1  2
+      ─  ─
+        L0
+      ─────
+       82%
+      ─────
+      SLEEP
+        1h
        OLED
-        10m
-         ▲
+       10m
+        DEB
+        8ms
   ─────────────
       NLOCK
   ─────────────
@@ -99,8 +99,7 @@ The screen is a 0.91" 128×32 SSD1306 mounted vertically, with a 32×128 logical
 
 | Display | Meaning |
 |---|---|
-| `BT` | Bluetooth status area title |
-| `CONN` | Current channel is connected to a host (Connected) |
+| `CONN` | Current channel is connected to a host (Connected; shown directly at the top) |
 | `ADV` | Current channel is advertising and waiting for a host connection (Advertising) |
 | `OFF` | Bluetooth is not connected/advertising (disconnected, switching channels, or sleeping) |
 | `0` `1` `2` | Three Bluetooth channels, corresponding to BT0 / BT1 / BT2 |
@@ -119,13 +118,14 @@ For example, if the current channel is 0 and channels 0 and 1 are paired: `0` is
 | `82%` | Remaining battery percentage; shows `--%` before the first sample |
 | Line below `82%` | Battery display separator |
 
-### 4.3 Time Settings
+### 4.3 Time & Debounce Settings
 
 | Display | Meaning |
 |---|---|
 | `SLEEP` + `1h` ~ `9h` | Idle auto-sleep time, default `1h` (1 hour); press `L1 + .` to add 1 hour and wrap around |
 | `OLED` + `1m` / `10m` / … / `90m` | Idle auto screen-off time, default `10m` (10 minutes); press `L1 + 0` to cycle |
-| Value inverted for about 1.5 seconds | The setting was just changed via `SLEEP_TIME` / `OLED_TIME` and will be saved to the keyboard automatically |
+| `DEB` + `2ms` ~ `15ms` | Key debounce time, default `8ms`; press `L1 + 6` (`DEBOUNCE_TIME`) to add 1 ms and cycle, wrapping from 15 ms back to 2 ms |
+| Value inverted for about 1.5 seconds | The setting was just changed via `SLEEP_TIME` / `OLED_TIME` / `DEBOUNCE_TIME` and will be saved to the keyboard automatically |
 
 ### 4.4 Bottom NLOCK
 

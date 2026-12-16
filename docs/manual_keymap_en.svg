@@ -131,7 +131,8 @@
   <text x="626" y="247" class="hint">MyComputer</text>
 
   <rect x="667" y="205" width="70" height="62" class="fn"/>
-  <text x="702" y="241" class="big">MUTE</text>
+  <text x="702" y="230" class="big">DEB</text>
+  <text x="702" y="247" class="hint">2–15 ms</text>
 
   <!-- ROW3 -->
   <rect x="515" y="275" width="70" height="62" class="fn"/>

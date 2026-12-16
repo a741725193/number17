@@ -59,11 +59,12 @@ See [docs/layout.md](docs/layout.md), [docs/layout.svg](docs/layout.svg), and th
 - Vial host protocol over BLE.
 - 6 layers: L0 base numpad, L1 function layer (`MO(1)`), L2–L5 reserved.
 - EC11: custom `DetentPhase` (one event per detent + debounce), clockwise = volume up, push = Mute (on both L0 and L1).
-- OLED 32×128 status page:
-  - `BT`, connection state `CONN / ADV / OFF`, channels `0 1 2`
+- OLED 32×128 status page (7 modules with 4 px gaps):
+  - connection state `CONN / ADV / OFF` at the top (no `BT` title), channels `0 1 2`
   - active channel inverted; bonded/paired channel has an underline
   - layer `L0`–`L5`, battery percentage (`--%` until first reading)
   - `SLEEP` value `1h`–`9h` (default 1 h), `OLED` value `1m`/`10m`/…/`90m` (default 10 min)
+  - `DEB` value `2ms`–`15ms` (default 8 ms, changes via `DEBOUNCE_TIME`)
   - `NLOCK` at bottom, inverted when host NumLock is on
 - SLEEP_TIME / OLED_TIME custom keys cycle values, show an inverted highlight for 1.5 s, and persist in flash.
 - DEBOUNCE_TIME custom key (`user!(8)`) cycles the matrix debounce time from 2–15 ms (default 8 ms, +1 ms per press); the setting takes effect immediately and persists in flash.
@@ -79,7 +80,7 @@ Hold the top-left `MO(1)` key and press:
 
 - 8 up (`/` position) = Previous track; 9 up (`*` position) = Next track; `-` = Play/Pause; EC11 push = Mute
 - `7` = NumLock; `8` = Tab; `9` = Delete; `+` = Backspace
-- `4` = Calculator; `5` = MyComputer; `6` = Mute
+- `4` = Calculator; `5` = MyComputer; `6` = DEBOUNCE_TIME (cycle 2–15 ms)
 - `1` = BT0; `2` = BT1; `3` = BT2; `Enter` = BT_CLEAR
 - `0` = OLED_TIME; `.` = SLEEP_TIME
 

@@ -13,7 +13,7 @@
 - L1:
   - `(0,1)` `/` above 8 = `MediaPrevTrack`; `(0,2)` `*` above 9 = `MediaNextTrack`; `(0,3)` `-` = `MediaPlayPause`; EC11 push = `AudioMute`
   - `(1,0)` 7 = `NumLock`; `(1,1)` 8 = `Tab`; `(1,2)` 9 = `Delete`; `(1,3)` `+` = `Backspace`
-  - `(2,0)` 4 = `Calculator`; `(2,1)` 5 = `MyComputer`; `(2,2)` 6 = `AudioMute`
+  - `(2,0)` 4 = `Calculator`; `(2,1)` 5 = `MyComputer`; `(2,2)` 6 = `DEBOUNCE_TIME` (`user!(8)`); EC11 push = `AudioMute`
   - `(3,0)` 1 = `BT0` (`user!(0)`); `(3,1)` 2 = `BT1` (`user!(1)`); `(3,2)` 3 = `BT2` (`user!(2)`); `(3,3)` Enter = `BT_CLEAR` (`user!(5)`)
   - `(4,1)` 0 = `OLED_TIME` (`user!(7)`); `(4,2)` `.` = `SLEEP_TIME` (`user!(6)`)
 - Vial custom keycodes (indices 0–8): `BT0`, `BT1`, `BT2`, `BT_NEXT`, `BT_PREV`, `BT_CLEAR`, `SLEEP_TIME`, `OLED_TIME`, `DEBOUNCE_TIME`.
@@ -24,13 +24,14 @@
   - BLE advertising timeout: 10 minutes (600 s), then sleep.
   - Soft sleep (Plan A): OLED off + RMK sleep state; no System OFF; first key wakes and is sent normally.
 - OLED: 0.91" 128×32 SSD1306, I2C, no reset pin, Rotate270 (32×128 vertical canvas).
-- OLED status page layout (final):
-  - `BT` centered; `CONN`/`ADV`/`OFF` below it; channels `0 1 2` below that
+- OLED status page layout (updated):
+  - top block starts with `CONN`/`ADV`/`OFF` at y=2 (no `BT` title), channels `0 1 2` at y=10 with bond underlines at y=21
   - active channel inverted; bonded/paired channel has a short underline
-  - layer `L0`–`L5` with 17 px underline; battery `xx%`/`--%` with same-width underline
-  - `SLEEP` value `nh`; `OLED` value `nm`; changing a value shows an inverted box for 1.5 s
-  - `NLOCK` at bottom framed by a horizontal line above and below; inverted when host NumLock is on
-  - 6 modules separated by equal spacing; no Caps Lock/WPM/modifier/RSSI display
+  - layer `L0`–`L5` at y=26 with 17 px underline at y=35; battery `xx%`/`--%` at y=40 with underline at y=49
+  - `SLEEP` at y=54 with value at y=63; `OLED` at y=74 with value at y=83; `DEB` at y=94 with debounce value at y=103 in ms (e.g. `8ms`, `15ms`)
+  - changing a setting shows an inverted box for 1.5 s (sleep/OLED/debounce)
+  - `NLOCK` stays at bottom y=114–126 framed by lines; inverted when host NumLock is on
+  - 7 modules separated by 4 px gaps, top margin 2 px, bottom margin 1 px; no Caps Lock/WPM/modifier/RSSI display
 - EC11 direction: swapped pin order `pin_a=P0.09`, `pin_b=P0.11`, custom `DetentPhase` emits one event per detent with 20 ms guard + 5 ms debounce.
 - RGB abandoned; PMOS gate `P0.10` kept low (ON) because the OLED shares the PMOS-controlled rail; RGB data `P0.26` low.
 - LED1 blinks 2 Hz for 5 s at boot (then off); LED2 kept off.

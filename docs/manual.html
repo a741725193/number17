@@ -170,8 +170,8 @@
 </tr>
 <tr>
 <td><code>6</code></td>
-<td>静音</td>
-<td><code>AudioMute</code></td>
+<td>循环切换按键防抖时间</td>
+<td><code>DEBOUNCE_TIME</code>（<code>user!(8)</code>）</td>
 </tr>
 <tr>
 <td><code>1</code></td>
@@ -209,19 +209,19 @@
 <hr />
 <h2>4. OLED 屏幕显示含义</h2>
 <p>屏幕为 0.91 英寸 128×32 SSD1306，竖直安装，逻辑画布 32×128。正式状态页从上到下：</p>
-<pre><code>        BT
-      CONN / ADV / OFF
-       0   1   2
-      ─   ─   ─
-         L0
-       ─────
-        82%
-       ─────
-       SLEEP
-         1h
+<pre><code>      CONN
+      0  1  2
+      ─  ─
+        L0
+      ─────
+       82%
+      ─────
+      SLEEP
+        1h
        OLED
-        10m
-         ▲
+       10m
+        DEB
+        8ms
   ─────────────
       NLOCK
   ─────────────
@@ -236,12 +236,8 @@
 </thead>
 <tbody>
 <tr>
-<td><code>BT</code></td>
-<td>蓝牙状态区标题</td>
-</tr>
-<tr>
 <td><code>CONN</code></td>
-<td>当前通道已连接主机（Connected）</td>
+<td>当前通道已连接主机（Connected，直接位于屏幕顶部）</td>
 </tr>
 <tr>
 <td><code>ADV</code></td>
@@ -297,7 +293,7 @@
 </tr>
 </tbody>
 </table>
-<h3>4.3 时间设置</h3>
+<h3>4.3 时间与防抖设置</h3>
 <table>
 <thead>
 <tr>
@@ -315,8 +311,12 @@
 <td>空闲自动熄屏时间，默认 <code>10m</code>（10 分钟），按 <code>L1 + 0</code> 循环切换</td>
 </tr>
 <tr>
+<td><code>DEB</code> + <code>2ms</code> ~ <code>15ms</code></td>
+<td>按键防抖时间，默认 <code>8ms</code>；按 <code>L1 + 6</code>（<code>DEBOUNCE_TIME</code>）每次 +1 ms 循环，15 ms 后回到 2 ms</td>
+</tr>
+<tr>
 <td>数值反色约 1.5 秒</td>
-<td>刚通过 <code>SLEEP_TIME</code> / <code>OLED_TIME</code> 修改了对应设置，随后自动保存到键盘</td>
+<td>刚通过 <code>SLEEP_TIME</code> / <code>OLED_TIME</code> / <code>DEBOUNCE_TIME</code> 修改了对应设置，随后自动保存到键盘</td>
 </tr>
 </tbody>
 </table>
