@@ -2,8 +2,12 @@
 #include <zmk/events/position_state_changed.h>
 #include <zmk/events/sensor_event.h>
 #include <zmk/keymap.h>
+#include <zmk/sensors.h>
 #include <zmk/studio/core.h>
 #include "studio_hold.h"
+
+/* Keep the runtime encoder reply arrays in scripts/build_studio.py in bounds. */
+BUILD_ASSERT(ZMK_KEYMAP_SENSORS_LEN == 1 && ZMK_KEYMAP_LAYERS_LEN == 6);
 
 /* Observe the native Fn binding without delaying layer activation or releases.
  * Physical matrix events and the timer run on the system workqueue. */

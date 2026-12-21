@@ -15,6 +15,10 @@ assert len(positions) == dts.count("&key_physical_attrs") == 18
 assert set(positions) == expected
 layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)
 assert len(layers) == 6
+assert keymap.count("sensor-bindings = <&knob>;") == len(layers)
+assert 'compatible = "zmk,behavior-runtime-sensor-rotate";' in keymap
+assert "cw-binding = <&kp C_VOL_UP>;" in keymap and "ccw-binding = <&kp C_VOL_DN>;" in keymap
+assert "triggers-per-rotation = <30>;" in dts
 bindings = [[b.strip() for b in layer.split("&")[1:]] for layer in layers]
 assert all(len(row) == 18 for row in bindings)
 for rc, base, fn in [((2, 3), "kp C_MUTE", "kp C_MUTE"),
@@ -33,7 +37,8 @@ if len(sys.argv) > 2:
                    "ZMK_KEYMAP_SETTINGS_STORAGE", "ZMK_SLEEP", "EC11", "ZMK_BATTERY_REPORTING",
                    "ZMK_SETTINGS_RPC_STUDIO", "ZMK_CUSTOM_SETTINGS_STUDIO_RPC",
                    "ZMK_RUNTIME_MACRO_STUDIO_RPC", "ZMK_RUNTIME_TAPDANCE_STUDIO_RPC",
-                   "ZMK_RUNTIME_COMBO_STUDIO_RPC"):
+                   "ZMK_RUNTIME_COMBO_STUDIO_RPC", "ZMK_RUNTIME_SENSOR_ROTATE_STUDIO_RPC",
+                   "ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS"):
         assert f"CONFIG_{option}=y" in config, option
     assert "CONFIG_BT_MAX_PAIRED=3" in config
     assert "CONFIG_BT_BAS=y" in config
@@ -74,9 +79,9 @@ assert eof
 rom = bytes(image.get(i, 0xff) for i in range(max(image) + 1))
 for name in ("zmk__settings", "cormoran_custom_settings", "debounce_ms",
              "cormoran__runtime_macro", "cormoran__runtime_tapdance",
-             "cormoran__runtime_combo", "Runtime Macro", "Runtime Tap Dance"):
+             "cormoran__runtime_combo", "cormoran_rsr", "Runtime Macro", "Runtime Tap Dance"):
     assert name.encode() + bytes([0]) in rom, name
-print("DYA: five subsystem identifiers, debounce setting and both runtime behaviors present")
+print("DYA: six subsystem identifiers including rotary encoder, debounce setting and both runtime behaviors present")
 sp, reset = struct.unpack("<II", bytes(image[i] for i in range(8)))
 assert 0x20000000 < sp <= 0x20010000
 assert reset & 1 and (reset & ~1) in image

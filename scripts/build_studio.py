@@ -27,6 +27,10 @@ limits = {
         "SetComboRequest.key_positions": (16, combo_keys),
         "ListCombosResponse.combos": (16, combo_count),
     },
+    "rsr": {
+        "GetAllLayerBindingsResponse.bindings": (16, 6),
+        "GetSensorsResponse.sensors": (10, 1),
+    },
     "runtime-macro": {"ListMacrosResponse.macros": (16, macro_count)},
 }
 
@@ -34,8 +38,11 @@ limits = {
 def build(command):
     with ExitStack() as cleanup:
         for module, fields in limits.items():
-            folder = root.parent / ("zmk-feature-" + module) / "proto"
-            path, = folder.rglob(module.replace("-", "_") + ".options")
+            if module == "rsr":
+                path = root.parent / "zmk-behavior-runtime-sensor-rotate/proto/cormoran/rsr/custom.options"
+            else:
+                folder = root.parent / ("zmk-feature-" + module) / "proto"
+                path, = folder.rglob(module.replace("-", "_") + ".options")
             original = path.read_bytes()
             data = original.decode("utf-8")
             for field, (old, new) in fields.items():

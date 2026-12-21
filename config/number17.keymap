@@ -10,6 +10,13 @@
 
 / {
     behaviors {
+        knob: number17_knob {
+            compatible = "zmk,behavior-runtime-sensor-rotate";
+            #sensor-binding-cells = <0>;
+            tap-ms = <5>;
+            cw-binding = <&kp C_VOL_UP>;
+            ccw-binding = <&kp C_VOL_DN>;
+        };
         debounce: cycle_debounce {
             compatible = "number17,cycle";
             #binding-cells = <0>;
@@ -45,7 +52,7 @@
                 &kp KP_N1   &kp KP_N2    &kp KP_N3       &kp KP_ENTER
                 &kp KP_N0                &kp KP_DOT
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&knob>;
         };
 
         fn_layer {
@@ -57,7 +64,7 @@
                 &bt BT_SEL 0  &bt BT_SEL 1         &bt BT_SEL 2 &bt BT_CLR
                 &oled_time                         &sleep_time
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&knob>;
         };
 
         layer_2 {
@@ -69,7 +76,7 @@
                 &trans &trans &trans &trans
                 &trans        &trans
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&knob>;
         };
 
         layer_3 {
@@ -81,7 +88,7 @@
                 &trans &trans &trans &trans
                 &trans        &trans
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&knob>;
         };
 
         layer_4 {
@@ -93,7 +100,7 @@
                 &trans &trans &trans &trans
                 &trans        &trans
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&knob>;
         };
 
         layer_5 {
@@ -105,7 +112,7 @@
                 &trans &trans &trans &trans
                 &trans        &trans
             >;
-            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+            sensor-bindings = <&knob>;
         };
     };
 };

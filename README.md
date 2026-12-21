@@ -18,7 +18,13 @@
 1. 先让操作系统通过蓝牙连接键盘。用支持 Web Bluetooth 的 Chrome 或 Edge 打开 [DYA Studio](https://studio.dya.cormoran.works/)。
 2. **单独按住左上角 Fn 3 秒**，OLED 顶部出现 `DYA` 后松开。Fn 层按下立即生效。提前松开、按其他键或转动旋钮都会取消本次解锁。原来的三键解锁组合已移除。
 3. 选 Bluetooth，选择 `numpad17`。在 Keymap 页编辑键位和层，点击保存，重新连接检查。
-4. 17 个键和旋钮按压共 18 个位置可编辑。预留的 L2–L5 默认为透明。旋转音量的方向和功能在 `sensor-bindings` 中设置。旋转方向的网页编辑未启用。
+4. 17 个键和旋钮按压共 18 个位置可编辑。预留的 L2–L5 默认为透明。旋钮按压与其他按键一样可单独改键，默认静音。
+
+### 修改旋钮
+
+在 Keymap 页面选择目标层，展开「旋转编码器配置」（Rotary Encoder Configuration）。选择 encoder，分别给顺时针和逆时针绑定动作。旋转动作会直接保存到键盘，修改触发时长后请等待写入完成再断开。6 层独立设置，每层默认顺时针加音量、逆时针减音量，触发时长 5 ms，每圈 30 步。按压在键位图中修改，按压改键需点 Save。
+
+例如保留 Numpad 层音量控制，在 Fn 层绑定顺时针下一曲、逆时针上一曲。短按住 Fn 转动后松开，检查普通层仍控制音量，重启后回读两层。
 
 ### 在 DYA Studio 添加宏、连击和组合键
 
@@ -114,7 +120,7 @@ sh number17/build.sh
 python3 number17/tests/verify.py number17-zmk.hex build/zephyr/.config
 ```
 
-请通过 `build.sh` 构建。脚本对固定版本的 ZMK 临时应用 [蓝牙和 Studio 补丁](patches/advertising.patch)，退出时反向应用，保留依赖源码的原始状态。运行时防抖通过链接器包装 ZMK 的 `zmk_debounce_update`，继续使用原积分算法。电量换算包装分压驱动的 `mv_to_pct_linear_interpolation`，保留 ADC 过采样和分压换算。构建时检查两个包装函数是否已链接。构建期间 `scripts/build_studio.py` 按本板容量临时缩小三个模块的 nanopb 静态数组，结束后还原。当前每项设置最多一条范围约束，未使用枚举选项。新增设置或升级依赖时需重新核对容量、补丁、函数签名和测试。
+请通过 `build.sh` 构建。脚本对固定版本的 ZMK 临时应用 [蓝牙和 Studio 补丁](patches/advertising.patch)，退出时反向应用，保留依赖源码的原始状态。运行时防抖通过链接器包装 ZMK 的 `zmk_debounce_update`，继续使用原积分算法。电量换算包装分压驱动的 `mv_to_pct_linear_interpolation`，保留 ADC 过采样和分压换算。构建时检查两个包装函数是否已链接。构建期间 `scripts/build_studio.py` 按本板容量临时缩小四个模块的 nanopb 静态数组，结束后还原。当前每项设置最多一条范围约束，未使用枚举选项。新增设置或升级依赖时需重新核对容量、补丁、函数签名和测试。
 
 ### 实板验收
 
