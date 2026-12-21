@@ -4,6 +4,7 @@
 #include "preferences.h"
 #include "number17_radio.h"
 #include "link.h"
+#include "studio_hold.h"
 
 static uint8_t threshold;
 uint8_t number17_debounce_ms(void) { return threshold; }
@@ -20,7 +21,40 @@ static void check_transition(struct zmk_debounce_state *state, bool pressed) {
     assert(state->changed && state->pressed == pressed);
 }
 
+static void test_studio(void) {
+    struct number17_hold h = {0};
+    assert(FN_HOLD_MS == 3000);
+    number17_hold_key(&h, 0, true);
+    assert(h.armed && number17_hold_ready(&h, true));
+    assert(!number17_hold_ready(&h, true));  /* one unlock per hold */
+    number17_hold_key(&h, 0, false);
+    number17_hold_key(&h, 0, true);
+    number17_hold_key(&h, 0, false);
+    assert(!number17_hold_ready(&h, true));  /* short tap */
+    number17_hold_key(&h, 0, true);
+    assert(!number17_hold_ready(&h, false)); /* remapped top-left */
+    number17_hold_key(&h, 0, false);
+    for (unsigned i = 1; i < 18; i++) {
+        number17_hold_key(&h, 0, true);
+        number17_hold_key(&h, i, true);
+        number17_hold_key(&h, i, false);
+        assert(!number17_hold_ready(&h, true));
+        number17_hold_key(&h, 0, false);
+        number17_hold_key(&h, i, true);
+        number17_hold_key(&h, 0, true);
+        number17_hold_key(&h, i, false);
+        assert(!number17_hold_ready(&h, true));
+        number17_hold_key(&h, 0, false);
+    }
+    assert(!number17_session_live(-1, 0, true)); /* restored CCC only */
+    assert(!number17_session_live(0, 1, true));  /* other host */
+    assert(!number17_session_live(0, 0, false)); /* editor closed */
+    assert(number17_session_live(0, 0, true));
+    puts("Studio Fn hold, chord cancellation and subscription checks passed");
+}
+
 int main(void) {
+    test_studio();
     struct number17_request first = number17_next_request(0, 12);
     assert(first.interval == 12 && first.latency == 30);
     for (unsigned n = 1; n <= 2; ++n) {

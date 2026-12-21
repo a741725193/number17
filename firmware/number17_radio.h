@@ -8,6 +8,7 @@ enum number17_stage {
 };
 void number17_studio_stage(enum number17_stage stage);
 bool number17_adv_paused(void);
+bool number17_studio_connected(void);
 
 /* A GATT indication carries a one-byte opcode and a two-byte handle.
  * Keep the original transport's 27-byte RAM buffer limit. */

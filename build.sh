@@ -4,7 +4,11 @@ set -eu
 patch="$PWD/number17/patches/advertising.patch"
 git -C zmk apply --ignore-space-change --check "$patch"
 git -C zmk apply --ignore-space-change "$patch"
-trap 'git -C zmk apply --ignore-space-change -R "$patch"' EXIT
+tmp=$(mktemp -d)
+trap 'git -C zmk apply --ignore-space-change -R "$patch"; rm -rf "$tmp"' EXIT
+sed -n '/^void activity_work_handler(/,/^}/p' zmk/app/src/activity.c > "$tmp/activity_handler.inc"
+cc -std=c11 -I"$tmp" -Inumber17/firmware number17/tests/studio_timeout.c -o "$tmp/studio_timeout"
+"$tmp/studio_timeout"
 west build -s zmk/app -b number17 -d build -- \
     -DZMK_CONFIG="$PWD/number17/config" -DZMK_EXTRA_MODULES="$PWD/number17"
 grep -E '0x[0-9a-f]+ +__wrap_zmk_debounce_update' build/zephyr/zmk.map

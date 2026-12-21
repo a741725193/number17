@@ -57,19 +57,30 @@
      return update_advertising();
 --- a/app/src/studio/gatt_rpc_transport.c
 +++ b/app/src/studio/gatt_rpc_transport.c
-@@ -18,4 +18,5 @@
+@@ -18,4 +18,7 @@
  #include <zmk/studio/rpc.h>
  #include "uuid.h"
 +#include "number17_radio.h"
++#include "studio_hold.h"
++#include <zmk/studio/core.h>
 
  #include <zephyr/logging/log.h>
-@@ -33,4 +34,5 @@
+@@ -24,4 +27,5 @@
+
+ static bool handling_rx = false;
++static atomic_t request_link = ATOMIC_INIT(-1);
+
+ static K_SEM_DEFINE(indicate_sem, 1, 1);
+@@ -33,4 +37,8 @@
      bool notif_enabled = (value == BT_GATT_CCC_INDICATE);
 
++    if (!notif_enabled) {
++        atomic_set(&request_link, -1);
++    }
 +    number17_studio_stage(notif_enabled ? STUDIO_SUBSCRIBED : STUDIO_WAITING);
      LOG_INF("RPC Notifications %s", notif_enabled ? "enabled" : "disabled");
 
-@@ -63,22 +65,16 @@
+@@ -63,22 +71,19 @@
  static ssize_t write_rpc_req(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
                               uint16_t len, uint16_t offset, uint8_t flags) {
 -    if (!handling_rx) {
@@ -100,11 +111,30 @@
 +        return BT_GATT_ERR(BT_ATT_ERR_INSUFFICIENT_RESOURCES);
 +    }
 +    ring_buf_put(rpc_buf, buf, len);
++    if (len) {
++        atomic_set(&request_link, bt_conn_index(conn));
++    }
 +    number17_studio_stage(STUDIO_REQUEST);
      zmk_rpc_rx_notify();
 
-@@ -95,11 +91,5 @@
+@@ -94,12 +99,21 @@
+     BT_GATT_CCC(rpc_ccc_cfg_changed, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT));
 
++bool number17_studio_connected(void) {
++    if (zmk_studio_core_get_lock_state() != ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED ||
++        atomic_get(&request_link) < 0) {
++        return false;
++    }
++    struct bt_conn *conn = zmk_ble_active_profile_conn();
++    if (!conn) {
++        return false;
++    }
++    bool subscribed = bt_gatt_is_subscribed(conn, &rpc_interface.attrs[2], BT_GATT_CCC_INDICATE);
++    bool live = number17_session_live(atomic_get(&request_link), bt_conn_index(conn), subscribed);
++    bt_conn_unref(conn);
++    return live;
++}
++
  static uint16_t get_notify_size_for_conn(struct bt_conn *conn) {
 -    uint16_t notify_size = 23; // Default MTU size unless negotiated higher
 -    struct bt_conn_info conn_info;
@@ -116,7 +146,13 @@
 +    return number17_payload_size(conn ? bt_gatt_get_mtu(conn) : 23);
  }
 
-@@ -148,7 +138,14 @@
+@@ -122,4 +136,5 @@
+
+ static int gatt_stop_rx(void) {
++    atomic_set(&request_link, -1);
+     handling_rx = false;
+     return 0;
+@@ -148,7 +163,14 @@
      uint16_t notify_size = MIN(get_notify_size_for_conn(conn), sizeof(indicate_buffer));
 
 +    if (!bt_gatt_is_subscribed(conn, &rpc_interface.attrs[2], BT_GATT_CCC_INDICATE)) {
@@ -131,15 +167,55 @@
 +            bt_conn_unref(conn);
              return;
          }
-@@ -169,4 +166,5 @@
+@@ -169,4 +191,5 @@
          int err = bt_gatt_indicate(conn, &rpc_indicate_params);
          if (err < 0) {
 +            number17_studio_stage(STUDIO_ERROR);
              LOG_WRN("Failed to notify the response %d", err);
              k_sem_give(&indicate_sem);
-@@ -184,4 +182,5 @@
+@@ -184,4 +207,5 @@
 
  static void indicate_cb(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err) {
 +    number17_studio_stage(err ? STUDIO_ERROR : STUDIO_CONFIRMED);
      k_sem_give(&indicate_sem);
      k_work_submit(&notify_tx_work);
+@@ -228,4 +252,11 @@
+ static int gatt_rpc_listener(const zmk_event_t *eh) {
+     refresh_notify_size();
++    static int last_profile = -1;
++    int profile = zmk_ble_active_profile_index();
++    if (last_profile >= 0 && last_profile != profile) {
++        atomic_set(&request_link, -1);
++        zmk_studio_core_lock();
++    }
++    last_profile = profile;
+
+ #if IS_ENABLED(CONFIG_ZMK_STUDIO_LOCK_ON_DISCONNECT)
+@@ -233,4 +264,5 @@
+
+     if (!conn) {
++        atomic_set(&request_link, -1);
+         zmk_studio_core_lock();
+     } else {
+--- a/app/src/activity.c
++++ b/app/src/activity.c
+@@ -22,4 +22,6 @@
+
+ #include <zmk/activity.h>
++#include <zmk/studio/core.h>
++#include "number17_radio.h"
+
+ #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
+@@ -143,5 +145,11 @@
+     int32_t inactive_time = current - activity_last_uptime;
+ #if IS_ENABLED(CONFIG_ZMK_SLEEP)
+-    if (activity_settings.sleep_ms > 0 && inactive_time > activity_settings.sleep_ms &&
++    /* The regular 1 Hz activity check keeps an open editor unlocked even
++     * while no requests are being exchanged. Preserve independent OLED idle. */
++    bool editing = number17_studio_connected();
++    if (editing) {
++        zmk_studio_core_reschedule_lock_timeout();
++    }
++    if (!editing && activity_settings.sleep_ms > 0 && inactive_time > activity_settings.sleep_ms &&
+         !is_usb_power_present()) {
+         // Put devices in suspend power mode before sleeping

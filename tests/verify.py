@@ -11,7 +11,7 @@ positions = [(int(r), int(c)) for r, c in re.findall(r"RC\((\d),(\d)\)", dts)]
 expected = {(r, c) for r in range(5) for c in range(4)} - {(4, 0), (4, 3)}
 assert len(positions) == dts.count("&key_physical_attrs") == 18
 assert set(positions) == expected
-layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)[1:]  # skip unlock combo
+layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)
 assert len(layers) == 6
 bindings = [[b.strip() for b in layer.split("&")[1:]] for layer in layers]
 assert all(len(row) == 18 for row in bindings)
@@ -21,9 +21,8 @@ for rc, base, fn in [((2, 3), "kp C_MUTE", "kp C_MUTE"),
                      ((4, 2), "kp KP_DOT", "sleep_time")]:
     i = positions.index(rc)
     assert (bindings[0][i], bindings[1][i]) == (base, fn)
-unlock = keymap.split("unlock_studio {")[1].split("};")[0]
-assert "layers = <1>" in unlock and "key-positions = <1 3>" in unlock
-assert "&studio_unlock" in unlock and bindings[0][0] == "mo 1"
+assert "unlock_studio {" not in keymap and bindings[0][0] == "mo 1"
+assert positions[0] == (0, 0)
 assert bindings[0][1] == "kp KP_SLASH" and bindings[0][3] == "kp KP_MINUS"
 
 if len(sys.argv) > 2:
@@ -37,6 +36,8 @@ if len(sys.argv) > 2:
     assert "CONFIG_BT_GAP_AUTO_UPDATE_CONN_PARAMS=y" not in config
     assert "CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY=60" in config
     assert "CONFIG_ZMK_STUDIO_LOCK_BLE_DIRECT_ADVERTISING_ON_UNLOCK=y" in config
+    assert "CONFIG_ZMK_STUDIO_LOCK_IDLE_TIMEOUT_SEC=600" in config
+    assert "CONFIG_ZMK_STUDIO_LOCK_ON_DISCONNECT=y" in config
     assert "CONFIG_ZMK_KSCAN_MATRIX_POLLING=y" not in config
 
 image = {}
