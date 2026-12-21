@@ -9,6 +9,8 @@ dts = (ROOT / "boards/others/number17/number17.dts").read_text()
 keymap = (ROOT / "config/number17.keymap").read_text()
 positions = [(int(r), int(c)) for r, c in re.findall(r"RC\((\d),(\d)\)", dts)]
 expected = {(r, c) for r in range(5) for c in range(4)} - {(4, 0), (4, 3)}
+for edge in ("press", "release"):
+    assert f"debounce-{edge}-ms = <8>;" in dts
 assert len(positions) == dts.count("&key_physical_attrs") == 18
 assert set(positions) == expected
 layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)
@@ -34,7 +36,7 @@ if len(sys.argv) > 2:
     for p in ("MIN_INT=6", "MAX_INT=6", "LATENCY=60", "TIMEOUT=600"):
         assert "CONFIG_BT_PERIPHERAL_PREF_" + p in config
     assert "CONFIG_BT_GAP_AUTO_UPDATE_CONN_PARAMS=y" not in config
-    assert "CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY=60" in config
+    assert "CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY=0" in config
     assert "CONFIG_ZMK_STUDIO_LOCK_BLE_DIRECT_ADVERTISING_ON_UNLOCK=y" in config
     assert "CONFIG_ZMK_STUDIO_LOCK_IDLE_TIMEOUT_SEC=600" in config
     assert "CONFIG_ZMK_STUDIO_LOCK_ON_DISCONNECT=y" in config

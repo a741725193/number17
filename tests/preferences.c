@@ -55,18 +55,28 @@ static void test_studio(void) {
 
 int main(void) {
     test_studio();
-    struct number17_request first = number17_next_request(0, 12);
+    struct number17_request first = number17_next_request(0, 12, 0, 60, true);
     assert(first.interval == 12 && first.latency == 30);
     for (unsigned n = 1; n <= 2; ++n) {
-        struct number17_request fast = number17_next_request(n, 12);
+        struct number17_request fast = number17_next_request(n, 12, 30, 60, true);
         assert(fast.interval == 6 && fast.latency == 60);
     }
-    assert(number17_next_request(0, 9).interval == 6);
+    assert(number17_next_request(0, 9, 0, 60, true).interval == 6);
     for (unsigned n = 0; n < 4; ++n) {
-        assert(!number17_next_request(n, 6).interval);
+        assert(!number17_next_request(n, 6, 60, 60, true).interval);
+        assert(!number17_next_request(n, 6, 0, 0, false).interval);
     }
-    assert(!number17_next_request(3, 12).interval);
-    puts("BLE stages, early exit and bounded retry passed");
+    assert(number17_next_request(0, 6, 0, 60, true).latency == 60);
+    assert(number17_next_request(0, 12, 30, 0, false).interval == 6);
+    for (int target = 0; target <= 60; target += 60) {
+        for (unsigned n = 0; n < 3; ++n) {
+            struct number17_request req = number17_next_request(n, 6, 60 - target, target, false);
+            assert(req.interval == 6 && req.latency == target);
+        }
+        assert(!number17_next_request(3, 6, 60 - target, target, false).interval);
+        assert(!number17_next_request(3, 12, 30, target, true).interval);
+    }
+    puts("BLE stages, P60/P0 changes at 7.5 ms and bounded retry passed");
     for (int mtu = 23; mtu <= 517; mtu++) {
         int payload = number17_payload_size(mtu);
         assert(payload == (mtu < 30 ? mtu - 3 : 27));

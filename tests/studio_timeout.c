@@ -25,6 +25,14 @@ static void set_state(int s) { state = s; }
 static bool number17_studio_connected(void) {
     return number17_session_live(request_link, 0, subscribed);
 }
+static bool studio_mode;
+static unsigned switches;
+static void number17_link_set_studio(bool editing) {
+    if (studio_mode != editing) {
+        studio_mode = editing;
+        switches++;
+    }
+}
 static void zmk_studio_core_reschedule_lock_timeout(void) {
     lock_deadline = now + 600000;
 }
@@ -38,6 +46,7 @@ int main(void) {
         activity_work_handler(NULL);
     }
     assert(lock_deadline == 600000); /* a cached subscription alone */
+    assert(!studio_mode && switches == 0);
     request_link = 0;
     activity_last_uptime = now;
     zmk_studio_core_reschedule_lock_timeout();
@@ -45,7 +54,7 @@ int main(void) {
         now += 1000;
         assert(now < lock_deadline);
         activity_work_handler(NULL);
-        assert(!powered_off);
+        assert(!powered_off && studio_mode && switches == 1);
     }
     assert(state == ZMK_ACTIVITY_IDLE); /* OLED may turn off */
     subscribed = false;
@@ -55,6 +64,7 @@ int main(void) {
         activity_work_handler(NULL);
     }
     assert(lock_deadline == end);
+    assert(!studio_mode && switches == 2);
     now = activity_last_uptime + activity_settings.sleep_ms + 1000;
     activity_work_handler(NULL);
     assert(powered_off);

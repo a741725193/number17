@@ -7,7 +7,9 @@
 #include <zmk/behavior.h>
 #include "preferences.h"
 
-static atomic_t debounce_ms = ATOMIC_INIT(8);
+#define DEFAULT_DEBOUNCE_MS DT_PROP(DT_NODELABEL(kscan0), debounce_press_ms)
+BUILD_ASSERT(DEFAULT_DEBOUNCE_MS == DT_PROP(DT_NODELABEL(kscan0), debounce_release_ms));
+static atomic_t debounce_ms = ATOMIC_INIT(DEFAULT_DEBOUNCE_MS);
 
 uint8_t number17_debounce_ms(void) {
     return atomic_get(&debounce_ms);

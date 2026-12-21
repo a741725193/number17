@@ -5,11 +5,13 @@
 #include <zmk/ble.h>
 #include <zmk/events/ble_active_profile_changed.h>
 #include "link.h"
+#include "number17_radio.h"
 #include "preferences.h"
 
 static atomic_t generation;
 static atomic_t result;
 static unsigned step;
+static bool studio, initial;
 
 int number17_link_result(void) {
     return atomic_get(&result);
@@ -31,7 +33,10 @@ static void negotiate(struct k_work *work) {
         return;
     }
 
-    const struct number17_request request = number17_next_request(step, info.le.interval);
+    const uint16_t target = studio ? CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY
+                                   : CONFIG_BT_PERIPHERAL_PREF_LATENCY;
+    const struct number17_request request =
+        number17_next_request(step, info.le.interval, info.le.latency, target, initial);
     if (!request.interval) {
         bt_conn_unref(conn);
         number17_redraw();
@@ -42,7 +47,7 @@ static void negotiate(struct k_work *work) {
         .interval_min = request.interval,
         .interval_max = request.interval,
         .latency = request.latency,
-        .timeout = 600, /* 6 seconds */
+        .timeout = CONFIG_BT_PERIPHERAL_PREF_TIMEOUT,
     };
     int rc = bt_conn_le_param_update(conn, &params);
     bt_conn_unref(conn);
@@ -54,21 +59,33 @@ static void negotiate(struct k_work *work) {
     step++;
     atomic_set(&result, rc < 0 ? rc : (int)step);
     number17_redraw();
-    if (step < 3) {
+    if (step < NUMBER17_LINK_ATTEMPTS) {
         k_work_reschedule(&link_work, K_SECONDS(5));
     }
 }
 
-/* Profile events originate on the system queue or in settings startup.
- * Serialize the reset with the negotiation work on the system queue. */
-static void restart(struct k_work *work) {
+/* Both the activity tick and profile restart run on the system workqueue.
+ * Reset the retry budget only when the profile or live session changes. */
+static void begin_requests(bool editing, bool new_profile) {
+    studio = editing;
+    initial = new_profile && !editing;
     k_work_cancel_delayable(&link_work);
     step = 0;
     atomic_set(&result, 0);
     if (zmk_ble_active_profile_is_connected()) {
-        k_work_reschedule(&link_work, K_MSEC(5100));
+        k_work_reschedule(&link_work, initial ? K_MSEC(5100) : K_NO_WAIT);
     }
     number17_redraw();
+}
+
+void number17_link_set_studio(bool editing) {
+    if (studio != editing) {
+        begin_requests(editing, false);
+    }
+}
+
+static void restart(struct k_work *work) {
+    begin_requests(number17_studio_connected(), true);
 }
 static K_WORK_DEFINE(restart_work, restart);
 
@@ -81,6 +98,9 @@ ZMK_LISTENER(number17_link, profile_event);
 ZMK_SUBSCRIPTION(number17_link, zmk_ble_active_profile_changed);
 
 static void updated(struct bt_conn *conn, uint16_t interval, uint16_t latency, uint16_t timeout) {
+    /* A request from the previous mode may complete after a mode change.
+     * Recheck without postponing a pending retry or resetting its budget. */
+    k_work_schedule(&link_work, K_SECONDS(5));
     number17_redraw();
 }
 BT_CONN_CB_DEFINE(number17_link_events) = {
