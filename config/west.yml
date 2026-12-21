@@ -12,6 +12,7 @@ manifest:
           - hal_nordic
           - tinycrypt
           - nanopb
+          - lvgl
           - zmk-studio-messages
           - mbedtls
           - segger
