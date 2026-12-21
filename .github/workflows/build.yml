@@ -29,6 +29,8 @@ jobs:
           west init -l config
           west update --fetch-opt=--filter=tree:0
           west zephyr-export
+      - name: Test timeout cycles and ZMK matrix debounce
+        run: sh number17/tests/run.sh
       - name: Compile nRF52832 firmware
         run: |
           west build -s zmk/app -b number17 -d build -- \

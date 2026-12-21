@@ -21,3 +21,4 @@ static inline uint32_t next_oled(uint32_t ms) {
 }
 
 uint8_t number17_debounce_ms(void);
+void number17_highlight(enum preference pref);

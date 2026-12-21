@@ -1,0 +1,44 @@
+#include <assert.h>
+#include <stdio.h>
+#include <zmk/debounce.h>
+#include "preferences.h"
+
+static uint8_t threshold;
+uint8_t number17_debounce_ms(void) { return threshold; }
+
+static void check_transition(struct zmk_debounce_state *state, bool pressed) {
+    const struct zmk_debounce_config defaults = {8, 8};
+    /* The first sample starts the interval. A stable new level must persist
+     * for exactly threshold more 1 ms scans. */
+    for (int i = 0; i < threshold; i++) {
+        zmk_debounce_update(state, pressed, 1, &defaults);
+        assert(!state->changed && state->pressed != pressed);
+    }
+    zmk_debounce_update(state, pressed, 1, &defaults);
+    assert(state->changed && state->pressed == pressed);
+}
+
+int main(void) {
+    struct zmk_debounce_state state = {0};
+    threshold = 1;
+    for (int ms = 1; ms <= 25; ms++) {
+        assert(threshold == ms);
+        check_transition(&state, true);
+        check_transition(&state, false);
+        threshold = next_debounce(threshold);
+    }
+    assert(threshold == 1);
+    uint32_t sleep = HOUR_MS;
+    for (int hour = 1; hour <= 9; hour++) {
+        assert(sleep == hour * HOUR_MS);
+        sleep = next_sleep(sleep);
+    }
+    assert(sleep == HOUR_MS);
+    uint32_t oled = MINUTE_MS;
+    for (int step = 0; step < 10; step++) {
+        assert(oled == (step == 0 ? 1 : step * 10) * MINUTE_MS);
+        oled = next_oled(oled);
+    }
+    assert(oled == MINUTE_MS);
+    puts("Passed all 25 press/release thresholds, 9 sleep and 10 screen settings");
+}
