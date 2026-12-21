@@ -18,7 +18,23 @@
 1. 先让操作系统通过蓝牙连接键盘。用支持 Web Bluetooth 的 Chrome 或 Edge 打开 [DYA Studio](https://studio.dya.cormoran.works/)。
 2. **单独按住左上角 Fn 3 秒**，OLED 顶部出现 `DYA` 后松开。Fn 层按下立即生效。提前松开、按其他键或转动旋钮都会取消本次解锁。原来的三键解锁组合已移除。
 3. 选 Bluetooth，选择 `numpad17`。在 Keymap 页编辑键位和层，点击保存，重新连接检查。
-4. 17 个键和旋钮按压共 18 个位置可编辑。预留的 L2–L5 默认为透明。旋转音量的方向和功能在 `sensor-bindings` 中设置。本分支未加入 DYA 运行时宏、组合键或旋转编辑扩展。
+4. 17 个键和旋钮按压共 18 个位置可编辑。预留的 L2–L5 默认为透明。旋转音量的方向和功能在 `sensor-bindings` 中设置。旋转方向的网页编辑未启用。
+
+### 在 DYA Studio 添加宏、连击和组合键
+
+解锁并连接后，在 Keymap 页找到下列卡片，点右上角的加号新建。现有键位保持原样，建议先用备用层或不常用的键测试。
+
+| 卡片 | 用法 | 本板容量 |
+|---|---|---|
+| Macros | 命名后添加按键、按下、释放或延时步骤，在目标键上选择 Runtime Macro 和对应名称 | 6 个，共享 768 字节，单个编码内容最多 256 字节，播放队列 32 条动作 |
+| Tapdances | 分别指定单击、双击、三击动作，在目标键上选择 Runtime Tap Dance 和对应名称 | 6 个，共享 512 字节，最多同时识别 4 个，默认间隔 200 ms |
+| Combos | 选择 2–4 个键位及同时按下时触发的动作，可设置生效层和超时 | 4 组 |
+
+在键位选择器中确认应用，再点 Keymap 顶部的 Save，重连检查。名称和内容占用共享容量，长宏可能先达到字节或动作上限。组合键成员可能等待组合判定，测试单键延迟时请用没有加入组合的键。不要把左上角 Fn 加入组合或覆盖其绑定，否则可能影响解锁。
+
+### 在网页调整防抖
+
+打开 **设置 → 高级设置 → `zmk__settings` → `debounce_ms`**，若列表为空先点刷新。输入 1–25 的整数，按下和释放共用该毫秒值，默认 8。修改后可看 OLED 的 DEB 验证，点该分组的 Save 写入 Flash，Discard 撤销未保存的网页修改。Fn + 6 仍会自动保存，调节后可刷新网页回读。首次升级会将旧防抖记录迁入新设置。设置页还可调整休眠和熄屏时间。
 
 ### Studio 自动锁定
 
@@ -98,7 +114,7 @@ sh number17/build.sh
 python3 number17/tests/verify.py number17-zmk.hex build/zephyr/.config
 ```
 
-请通过 `build.sh` 构建。脚本对固定版本的 ZMK 临时应用 [蓝牙和 Studio 补丁](patches/advertising.patch)，退出时反向应用，保留依赖源码的原始状态。运行时防抖通过链接器包装 ZMK 的 `zmk_debounce_update`，继续使用原积分算法。电量换算包装分压驱动的 `mv_to_pct_linear_interpolation`，保留 ADC 过采样和分压换算。构建时检查两个包装函数是否已链接。升级 ZMK 时需重新核对补丁、函数签名和测试。
+请通过 `build.sh` 构建。脚本对固定版本的 ZMK 临时应用 [蓝牙和 Studio 补丁](patches/advertising.patch)，退出时反向应用，保留依赖源码的原始状态。运行时防抖通过链接器包装 ZMK 的 `zmk_debounce_update`，继续使用原积分算法。电量换算包装分压驱动的 `mv_to_pct_linear_interpolation`，保留 ADC 过采样和分压换算。构建时检查两个包装函数是否已链接。构建期间 `scripts/build_studio.py` 按本板容量临时缩小三个模块的 nanopb 静态数组，结束后还原。当前每项设置最多一条范围约束，未使用枚举选项。新增设置或升级依赖时需重新核对容量、补丁、函数签名和测试。
 
 ### 实板验收
 

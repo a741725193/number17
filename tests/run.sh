@@ -12,3 +12,6 @@ cc -std=c11 -I"$tmp" -Izmk/app/module/include -Inumber17/firmware \
 "$tmp/check"
 cc -std=c11 -Wall -Wextra -Werror -Inumber17/firmware number17/tests/battery.c -o "$tmp/battery"
 "$tmp/battery"
+sed -n '/^static atomic_t debounce_ms/,/^static int release(/{ /^static int release(/!p; }' number17/firmware/settings.c > "$tmp/debounce_handler.inc"
+cc -std=c11 -I"$tmp" -Inumber17/firmware number17/tests/studio_debounce.c -o "$tmp/studio_debounce"
+"$tmp/studio_debounce"

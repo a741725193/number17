@@ -30,7 +30,10 @@ assert bindings[0][1] == "kp KP_SLASH" and bindings[0][3] == "kp KP_MINUS"
 if len(sys.argv) > 2:
     config = set(Path(sys.argv[2]).read_text().splitlines())
     for option in ("ZMK_STUDIO", "ZMK_STUDIO_TRANSPORT_BLE", "ZMK_STUDIO_LOCKING",
-                   "ZMK_KEYMAP_SETTINGS_STORAGE", "ZMK_SLEEP", "EC11", "ZMK_BATTERY_REPORTING"):
+                   "ZMK_KEYMAP_SETTINGS_STORAGE", "ZMK_SLEEP", "EC11", "ZMK_BATTERY_REPORTING",
+                   "ZMK_SETTINGS_RPC_STUDIO", "ZMK_CUSTOM_SETTINGS_STUDIO_RPC",
+                   "ZMK_RUNTIME_MACRO_STUDIO_RPC", "ZMK_RUNTIME_TAPDANCE_STUDIO_RPC",
+                   "ZMK_RUNTIME_COMBO_STUDIO_RPC"):
         assert f"CONFIG_{option}=y" in config, option
     assert "CONFIG_BT_MAX_PAIRED=3" in config
     assert "CONFIG_BT_BAS=y" in config
@@ -66,6 +69,14 @@ for line in Path(sys.argv[1]).read_text().splitlines():
     else:
         assert kind in (3, 5)
 assert eof
+# The website discovers editors by the exact subsystem IDs and behavior names.
+# Check the linked firmware, not only Kconfig, for missing registrations.
+rom = bytes(image.get(i, 0xff) for i in range(max(image) + 1))
+for name in ("zmk__settings", "cormoran_custom_settings", "debounce_ms",
+             "cormoran__runtime_macro", "cormoran__runtime_tapdance",
+             "cormoran__runtime_combo", "Runtime Macro", "Runtime Tap Dance"):
+    assert name.encode() + bytes([0]) in rom, name
+print("DYA: five subsystem identifiers, debounce setting and both runtime behaviors present")
 sp, reset = struct.unpack("<II", bytes(image[i] for i in range(8)))
 assert 0x20000000 < sp <= 0x20010000
 assert reset & 1 and (reset & ~1) in image
