@@ -1,0 +1,57 @@
+"""Check the board mapping and Intel HEX before publishing a SWD image."""
+from pathlib import Path
+import re
+import struct
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+dts = (ROOT / "boards/others/number17/number17.dts").read_text()
+keymap = (ROOT / "config/number17.keymap").read_text()
+positions = [(int(r), int(c)) for r, c in re.findall(r"RC\((\d),(\d)\)", dts)]
+expected = {(r, c) for r in range(5) for c in range(4)} - {(4, 0), (4, 3)}
+assert len(positions) == dts.count("&key_physical_attrs") == 18
+assert set(positions) == expected
+layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)[1:]  # skip unlock combo
+assert len(layers) == 6
+bindings = [[b.strip() for b in layer.split("&")[1:]] for layer in layers]
+assert all(len(row) == 18 for row in bindings)
+for rc, base, fn in [((2, 3), "kp C_MUTE", "kp C_MUTE"),
+                     ((2, 2), "kp KP_N6", "debounce"),
+                     ((4, 1), "kp KP_N0", "oled_time"),
+                     ((4, 2), "kp KP_DOT", "sleep_time")]:
+    i = positions.index(rc)
+    assert (bindings[0][i], bindings[1][i]) == (base, fn)
+assert "key-positions = <1 3>" in keymap and "&studio_unlock" in keymap
+assert bindings[0][1] == "kp KP_SLASH" and bindings[0][3] == "kp KP_MINUS"
+
+if len(sys.argv) > 2:
+    config = set(Path(sys.argv[2]).read_text().splitlines())
+    for option in ("ZMK_STUDIO", "ZMK_STUDIO_TRANSPORT_BLE", "ZMK_STUDIO_LOCKING",
+                   "ZMK_KEYMAP_SETTINGS_STORAGE", "ZMK_SLEEP", "EC11", "ZMK_BATTERY_REPORTING"):
+        assert f"CONFIG_{option}=y" in config, option
+    assert "CONFIG_BT_MAX_PAIRED=3" in config
+
+image = {}
+base = 0
+eof = False
+for line in Path(sys.argv[1]).read_text().splitlines():
+    assert not eof and line.startswith(":")
+    record = bytes.fromhex(line[1:])
+    size, offset, kind = struct.unpack(">BHB", record[:4])
+    assert size + 5 == len(record) and sum(record) % 256 == 0
+    data = record[4:-1]
+    if kind == 0:
+        for i, value in enumerate(data, base + offset):
+            assert i < 0x70000 and i not in image, hex(i)
+            image[i] = value
+    elif kind == 1:
+        eof = True
+    elif kind in (2, 4):
+        base = int.from_bytes(data, "big") << (4 if kind == 2 else 16)
+    else:
+        assert kind in (3, 5)
+assert eof
+sp, reset = struct.unpack("<II", bytes(image[i] for i in range(8)))
+assert 0x20000000 < sp <= 0x20010000
+assert reset & 1 and (reset & ~1) in image
+print(f"6 layers x 18 positions, HEX verified, last flash byte {max(image):#x}, reset {reset:#x}")

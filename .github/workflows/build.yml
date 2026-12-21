@@ -33,6 +33,8 @@ jobs:
         run: sh number17/tests/run.sh
       - name: Compile nRF52832 firmware
         run: sh number17/build.sh
+      - name: Check Studio, sleep, board layout and flash boundaries
+        run: python3 number17/tests/verify.py number17-zmk.hex build/zephyr/.config
       - uses: actions/upload-artifact@v7
         with:
           name: number17-zmk
