@@ -8,6 +8,7 @@
 
 #define CONFIG_ZMK_SLEEP 1
 #define IS_ENABLED(x) (x)
+#define LOG_ERR(...) assert(0) /* The simulated suspend path must not fail. */
 enum { ZMK_ACTIVITY_ACTIVE, ZMK_ACTIVITY_IDLE, ZMK_ACTIVITY_SLEEP };
 struct k_work;
 static uint32_t now, activity_last_uptime, lock_deadline;
