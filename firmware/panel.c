@@ -1,5 +1,5 @@
-/* SSD1306 128x32 in the board's portrait orientation. The frame doubles as
- * four independent I2C packets, each below the nRF52832 EasyDMA limit. */
+/* SSD1306 128x32 in portrait orientation. Capture one coherent set of
+ * labels per refresh and reuse a single page for all four I2C writes. */
 #include <zephyr/kernel.h>
 #include <zephyr/bluetooth/conn.h>
 #include "number17_radio.h"
@@ -25,7 +25,14 @@
 static const struct device *const bus = DEVICE_DT_GET(DT_NODELABEL(i2c0));
 static const struct device *const port = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 static uint8_t address;
-static uint8_t frame[4][129];
+static uint8_t packet[129];
+static int left;
+static struct {
+    char status[6], layer[6], battery[6], sleep[6], idle[6], debounce[6], footer[6];
+    uint8_t profile, paired;
+    int8_t selected;
+    bool numlock;
+} view;
 static atomic_t focus = ATOMIC_INIT(-1);
 static atomic_t ready;
 static atomic_t studio_stage;
@@ -78,11 +85,11 @@ static const uint8_t font[][7] = {
 };
 
 static void pixel(int x, int y) {
-    frame[x / 8][y + 1] ^= BIT(x % 8);
+    packet[y + 1] ^= BIT(x - left);
 }
 
 static void rect(int x, int y, int width, int height) {
-    for (int i = x; i < x + width; i++) {
+    for (int i = MAX(x, left); i < MIN(x + width, left + 8); i++) {
         for (int j = y; j < y + height; j++) {
             pixel(i, j);
         }
@@ -96,7 +103,7 @@ static void text(int x, int y, const char *s) {
         }
         const uint8_t *glyph = font[*s - '%'];
         for (int row = 0; row < 7; row++) {
-            for (int col = 0; col < 5; col++) {
+            for (int col = MAX(0, left - x); col < MIN(5, left + 8 - x); col++) {
                 if (glyph[row] & BIT(4 - col)) {
                     pixel(x + col, y + row);
                 }
@@ -113,7 +120,7 @@ static void line(int y, const char *s, bool invert) {
 }
 
 /* Read negotiated values only when rendering the Fn layer. */
-static bool draw_link(void) {
+static bool capture_link(void) {
     struct bt_conn *conn = zmk_ble_active_profile_conn();
     if (!conn) {
         return false;
@@ -124,74 +131,85 @@ static bool draw_link(void) {
     if (rc || info.state != BT_CONN_STATE_CONNECTED) {
         return false;
     }
-    char buf[16];
     unsigned us = (unsigned)info.le.interval * 1250U;
     if (us % 1000 == 0) {
-        snprintk(buf, sizeof(buf), "%u", us / 1000);
+        snprintk(view.layer, sizeof(view.layer), "%u", us / 1000);
     } else {
-        snprintk(buf, sizeof(buf), "%u.%02u", us / 1000, (us % 1000) / 10);
+        snprintk(view.layer, sizeof(view.layer), "%u.%02u", us / 1000, (us % 1000) / 10);
     }
-    line(26, buf, false);
-    snprintk(buf, sizeof(buf), "P%u", (unsigned)info.le.latency);
-    line(40, buf, false);
+    snprintk(view.battery, sizeof(view.battery), "P%u", (unsigned)info.le.latency);
     return true;
 }
 
-static void draw(void) {
-    char buf[12];
-    int selected = atomic_get(&focus);
-    bool unlocked = zmk_studio_core_get_lock_state() == ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED;
-    memset(frame, 0, sizeof(frame));
-    const char *status = zmk_ble_active_profile_is_connected() ? "CONN" :
-                         (number17_adv_paused() ? "OFF" : "ADV");
+static void capture(void) {
     static const char *const stages[] = {"DYA", "SUB", "RPC", "OK", "ERR"};
     unsigned layer = zmk_keymap_highest_layer_active();
-    if (layer == 1 && !unlocked && zmk_ble_active_profile_is_connected()) {
+    bool connected = zmk_ble_active_profile_is_connected();
+    view.selected = atomic_get(&focus);
+    if (zmk_studio_core_get_lock_state() == ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED) {
+        strcpy(view.status, stages[atomic_get(&studio_stage)]);
+    } else if (layer == 1 && connected) {
         int rc = number17_link_result();
-        snprintk(buf, sizeof(buf), rc < 0 ? "E%d" : "S%d", rc < 0 ? -rc : rc);
-        status = buf;
+        snprintk(view.status, sizeof(view.status), rc < 0 ? "E%d" : "S%d", rc < 0 ? -rc : rc);
+    } else {
+        strcpy(view.status, connected ? "CONN" : (number17_adv_paused() ? "OFF" : "ADV"));
     }
-    line(2, unlocked ? stages[atomic_get(&studio_stage)] : status, false);
+    view.profile = zmk_ble_active_profile_index();
+    view.paired = 0;
     for (int i = 0; i < 3; i++) {
-        int x = i * 11;
-        if (i == zmk_ble_active_profile_index()) {
-            rect(x, 10, 10, 10);
-        }
-        text(x + 2, 12, (char[]){'0' + i, 0});
         if (!zmk_ble_profile_is_open(i)) {
-            rect(x + 1, 21, 8, 1);
+            view.paired |= BIT(i);
         }
     }
-    if (layer != 1 || !draw_link()) {
-        snprintk(buf, sizeof(buf), "L%u", layer);
-        line(26, buf, false);
-        snprintk(buf, sizeof(buf), "%u%%", (unsigned)zmk_battery_state_of_charge());
-        line(40, buf, false);
+    if (layer != 1 || !capture_link()) {
+        snprintk(view.layer, sizeof(view.layer), "L%u", layer);
+        snprintk(view.battery, sizeof(view.battery), "%u%%", (unsigned)zmk_battery_state_of_charge());
     }
-    rect(7, 35, 17, 1);
-    rect(7, 49, 17, 1);
-    line(54, "SLEEP", false);
-    snprintk(buf, sizeof(buf), "%uh", zmk_activity_get_sleep_ms() / HOUR_MS);
-    line(63, buf, selected == PREF_SLEEP);
-    line(74, "OLED", false);
-    snprintk(buf, sizeof(buf), "%um", zmk_activity_get_idle_ms() / MINUTE_MS);
-    line(83, buf, selected == PREF_OLED);
-    line(94, "DEB", false);
-    snprintk(buf, sizeof(buf), "%ums", (unsigned)number17_debounce_ms());
-    line(103, buf, selected == PREF_DEBOUNCE);
-    rect(1, 114, 30, 1);
+    snprintk(view.sleep, sizeof(view.sleep), "%uh", zmk_activity_get_sleep_ms() / HOUR_MS);
+    snprintk(view.idle, sizeof(view.idle), "%um", zmk_activity_get_idle_ms() / MINUTE_MS);
+    snprintk(view.debounce, sizeof(view.debounce), "%ums", (unsigned)number17_debounce_ms());
+    view.numlock = false;
     if (layer == 1) {
         unsigned mv = number17_battery_mv();
         if (mv) {
             unsigned cv = (mv + 5) / 10;
-            snprintk(buf, sizeof(buf), "%u.%02uV", cv / 100, cv % 100);
-            line(117, buf, false);
+            snprintk(view.footer, sizeof(view.footer), "%u.%02uV", cv / 100, cv % 100);
         } else {
-            line(117, "-.--V", false);
+            strcpy(view.footer, "-.--V");
         }
     } else {
-        line(117, "NLOCK", zmk_hid_indicators_get_current_profile() & BIT(0));
+        strcpy(view.footer, "NLOCK");
+        view.numlock = zmk_hid_indicators_get_current_profile() & BIT(0);
     }
+}
+
+static void draw_page(int page) {
+    left = page * 8;
+    memset(packet, 0, sizeof(packet));
+    packet[0] = 0x40;
+    line(2, view.status, false);
+    for (int i = 0; i < 3; i++) {
+        int x = i * 11;
+        if (i == view.profile) {
+            rect(x, 10, 10, 10);
+        }
+        text(x + 2, 12, (char[]){'0' + i, 0});
+        if (view.paired & BIT(i)) {
+            rect(x + 1, 21, 8, 1);
+        }
+    }
+    line(26, view.layer, false);
+    line(40, view.battery, false);
+    rect(7, 35, 17, 1);
+    rect(7, 49, 17, 1);
+    line(54, "SLEEP", false);
+    line(63, view.sleep, view.selected == PREF_SLEEP);
+    line(74, "OLED", false);
+    line(83, view.idle, view.selected == PREF_OLED);
+    line(94, "DEB", false);
+    line(103, view.debounce, view.selected == PREF_DEBOUNCE);
+    rect(1, 114, 30, 1);
+    line(117, view.footer, view.numlock);
     rect(1, 126, 30, 1);
 }
 
@@ -210,14 +228,14 @@ static void refresh(struct k_work *work) {
         power(false);
         return;
     }
-    draw();
+    capture();
     uint8_t window[] = {0, 0x21, 0, 127, 0x22, 0, 3};
     if (send(window, sizeof(window))) {
         return;
     }
     for (int page = 0; page < 4; page++) {
-        frame[page][0] = 0x40;
-        if (send(frame[page], sizeof(frame[page]))) {
+        draw_page(page);
+        if (send(packet, sizeof(packet))) {
             return;
         }
     }
