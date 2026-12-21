@@ -37,6 +37,13 @@ limits = {
 
 def build(command):
     with ExitStack() as cleanup:
+        # Drop only the historical fixed-slot importer for the pinned module.
+        # Restore the exact original file even on test or build failure.
+        td = root.parent / "zmk-feature-runtime-tapdance"
+        source = td / "src/runtime_tapdance/runtime_tapdance.c"
+        patch = root / "patches/tapdance.patch"
+        cleanup.callback(source.write_bytes, source.read_bytes())
+        subprocess.run(["git", "apply", "--ignore-space-change", str(patch)], cwd=td, check=True)
         for module, fields in limits.items():
             if module == "rsr":
                 path = root.parent / "zmk-behavior-runtime-sensor-rotate/proto/cormoran/rsr/custom.options"

@@ -40,6 +40,8 @@ if len(sys.argv) > 2:
                    "ZMK_RUNTIME_COMBO_STUDIO_RPC", "ZMK_RUNTIME_SENSOR_ROTATE_STUDIO_RPC",
                    "ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS"):
         assert f"CONFIG_{option}=y" in config, option
+    assert "CONFIG_ZMK_RUNTIME_TAPDANCE_MAX_TAPDANCES=6" in config
+    assert "CONFIG_ZMK_RUNTIME_TAPDANCE_MAX_ACTIVE=4" in config
     assert "CONFIG_BT_MAX_PAIRED=3" in config
     assert "CONFIG_BT_BAS=y" in config
     assert "CONFIG_ZMK_BATTERY_VOLTAGE_DIVIDER=y" in config
