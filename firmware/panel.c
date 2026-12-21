@@ -3,6 +3,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/bluetooth/conn.h>
 #include "number17_radio.h"
+#include "number17_battery.h"
 #include "link.h"
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
@@ -179,7 +180,18 @@ static void draw(void) {
     snprintk(buf, sizeof(buf), "%ums", (unsigned)number17_debounce_ms());
     line(103, buf, selected == PREF_DEBOUNCE);
     rect(1, 114, 30, 1);
-    line(117, "NLOCK", zmk_hid_indicators_get_current_profile() & BIT(0));
+    if (layer == 1) {
+        unsigned mv = number17_battery_mv();
+        if (mv) {
+            unsigned cv = (mv + 5) / 10;
+            snprintk(buf, sizeof(buf), "%u.%02uV", cv / 100, cv % 100);
+            line(117, buf, false);
+        } else {
+            line(117, "-.--V", false);
+        }
+    } else {
+        line(117, "NLOCK", zmk_hid_indicators_get_current_profile() & BIT(0));
+    }
     rect(1, 126, 30, 1);
 }
 

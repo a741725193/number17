@@ -10,3 +10,5 @@ cc -std=c11 -I"$tmp" -Izmk/app/module/include -Inumber17/firmware \
    zmk/app/module/lib/zmk_debounce/debounce.c -Wl,--wrap=zmk_debounce_update \
    -o "$tmp/check"
 "$tmp/check"
+cc -std=c11 -Wall -Wextra -Werror -Inumber17/firmware number17/tests/battery.c -o "$tmp/battery"
+"$tmp/battery"
