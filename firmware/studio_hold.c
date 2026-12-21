@@ -7,7 +7,7 @@
 #include "studio_hold.h"
 
 /* Keep the runtime encoder reply arrays in scripts/build_studio.py in bounds. */
-BUILD_ASSERT(ZMK_KEYMAP_SENSORS_LEN == 1 && ZMK_KEYMAP_LAYERS_LEN == 6);
+BUILD_ASSERT(ZMK_KEYMAP_SENSORS_LEN == 1 && ZMK_KEYMAP_LAYERS_LEN == 4);
 
 /* Observe the native Fn binding without delaying layer activation or releases.
  * Physical matrix events and the timer run on the system workqueue. */

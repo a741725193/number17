@@ -90,29 +90,5 @@
             >;
             sensor-bindings = <&knob>;
         };
-
-        layer_4 {
-            display-name = "L4";
-            bindings = <
-                &trans &trans &trans &trans &trans
-                &trans &trans &trans &trans
-                &trans &trans &trans
-                &trans &trans &trans &trans
-                &trans        &trans
-            >;
-            sensor-bindings = <&knob>;
-        };
-
-        layer_5 {
-            display-name = "L5";
-            bindings = <
-                &trans &trans &trans &trans &trans
-                &trans &trans &trans &trans
-                &trans &trans &trans
-                &trans &trans &trans &trans
-                &trans        &trans
-            >;
-            sensor-bindings = <&knob>;
-        };
     };
 };

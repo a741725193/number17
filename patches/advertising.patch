@@ -252,3 +252,40 @@
 +    if (zmk_studio_core_get_lock_state() != ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED) {
          return ZMK_RPC_RESPONSE(meta, simple_error, zmk_meta_ErrorConditions_UNLOCK_REQUIRED);
      }
+--- a/app/src/keymap.c
++++ b/app/src/keymap.c
+@@ -709,4 +709,7 @@
+         }
+
++        if (layer >= ZMK_KEYMAP_LAYERS_LEN || key_position >= ZMK_KEYMAP_LEN) {
++            return 0;
++        }
+         WRITE_BIT((*state)[layer][key_position / 8], key_position % 8, 1);
+     }
+@@ -923,5 +926,5 @@
+
+         if (layer >= ZMK_KEYMAP_LAYERS_LEN) {
+-            LOG_WRN("Found layer name for invalid layer ID %d", layer);
++            return 0; /* Ignore names from the previous six-layer layout. */
+         }
+
+@@ -991,4 +994,19 @@
+ #if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+     else if (settings_name_steq(name, "layer_order", &next) && !next) {
++        if (len == 6) {
++            uint8_t prior[6];
++            if (read_cb(cb_arg, prior, sizeof(prior)) != sizeof(prior)) {
++                return -EINVAL;
++            }
++            size_t kept = 0;
++            memset(settings_layer_orders, ZMK_KEYMAP_LAYER_ID_INVAL, sizeof(settings_layer_orders));
++            for (size_t i = 0; i < ARRAY_SIZE(prior) && kept < ARRAY_SIZE(settings_layer_orders); i++) {
++                if (prior[i] < ZMK_KEYMAP_LAYERS_LEN) {
++                    settings_layer_orders[kept++] = prior[i];
++                }
++            }
++            memcpy(keymap_layer_orders, settings_layer_orders, sizeof(keymap_layer_orders));
++            return 0;
++        }
+         int err =
+             read_cb(cb_arg, settings_layer_orders, MIN(len, ARRAY_SIZE(settings_layer_orders)));

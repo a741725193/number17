@@ -14,7 +14,7 @@ for edge in ("press", "release"):
 assert len(positions) == dts.count("&key_physical_attrs") == 18
 assert set(positions) == expected
 layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)
-assert len(layers) == 6
+assert len(layers) == 4
 assert keymap.count("sensor-bindings = <&knob>;") == len(layers)
 assert 'compatible = "zmk,behavior-runtime-sensor-rotate";' in keymap
 assert "cw-binding = <&kp C_VOL_UP>;" in keymap and "ccw-binding = <&kp C_VOL_DN>;" in keymap
@@ -85,4 +85,4 @@ print("DYA: six subsystem identifiers including rotary encoder, debounce setting
 sp, reset = struct.unpack("<II", bytes(image[i] for i in range(8)))
 assert 0x20000000 < sp <= 0x20010000
 assert reset & 1 and (reset & ~1) in image
-print(f"6 layers x 18 positions, HEX verified, last flash byte {max(image):#x}, reset {reset:#x}")
+print(f"4 layers x 18 positions, HEX verified, last flash byte {max(image):#x}, reset {reset:#x}")

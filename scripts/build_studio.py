@@ -28,7 +28,7 @@ limits = {
         "ListCombosResponse.combos": (16, combo_count),
     },
     "rsr": {
-        "GetAllLayerBindingsResponse.bindings": (16, 6),
+        "GetAllLayerBindingsResponse.bindings": (16, 4),
         "GetSensorsResponse.sensors": (10, 1),
     },
     "runtime-macro": {"ListMacrosResponse.macros": (16, macro_count)},

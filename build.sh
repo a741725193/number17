@@ -13,4 +13,5 @@ python3 number17/scripts/build_studio.py west build -s zmk/app -b number17 -d bu
     -DZMK_CONFIG="$PWD/number17/config" -DZMK_EXTRA_MODULES="$PWD/number17"
 grep -E '0x[0-9a-f]+ +__wrap_zmk_debounce_update' build/zephyr/zmk.map
 grep -E '0x[0-9a-f]+ +__wrap_mv_to_pct_linear_interpolation' build/zephyr/zmk.map
+python3 number17/scripts/ram.py build/zephyr/zmk.elf
 cp build/zephyr/zmk.hex number17-zmk.hex

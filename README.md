@@ -1,6 +1,6 @@
 # numpad17 · ZMK 固件
 
-`ZMK-number17` 分支适用于 **nRF52832 QFAA（512 KB Flash / 64 KB RAM）** 的 number17 数字键盘，采用 [DYA 版 ZMK](https://github.com/cormoran/zmk/tree/e5c9b6915b56801193e359dd9bad4a167ce0d1b8)。支持蓝牙改键、3 个蓝牙通道、6 层键位、EC11 旋钮和 128×32 竖装 OLED。
+`ZMK-number17` 分支适用于 **nRF52832 QFAA（512 KB Flash / 64 KB RAM）** 的 number17 数字键盘，采用 [DYA 版 ZMK](https://github.com/cormoran/zmk/tree/e5c9b6915b56801193e359dd9bad4a167ce0d1b8)。支持蓝牙改键、3 个蓝牙通道、4 层键位、EC11 旋钮和 128×32 竖装 OLED。
 
 [下载构建产物](https://github.com/a741725193/number17/actions/workflows/build.yml?query=branch%3AZMK-number17) · [DYA Studio](https://studio.dya.cormoran.works/) · [默认键位](config/number17.keymap) · [原版 RMK 固件](https://github.com/a741725193/number17/tree/main)
 
@@ -18,11 +18,13 @@
 1. 先让操作系统通过蓝牙连接键盘。用支持 Web Bluetooth 的 Chrome 或 Edge 打开 [DYA Studio](https://studio.dya.cormoran.works/)。
 2. **单独按住左上角 Fn 3 秒**，OLED 顶部出现 `DYA` 后松开。Fn 层按下立即生效。提前松开、按其他键或转动旋钮都会取消本次解锁。原来的三键解锁组合已移除。
 3. 选 Bluetooth，选择 `numpad17`。在 Keymap 页编辑键位和层，点击保存，重新连接检查。
-4. 17 个键和旋钮按压共 18 个位置可编辑。预留的 L2–L5 默认为透明。旋钮按压与其他按键一样可单独改键，默认静音。
+4. 17 个键和旋钮按压共 18 个位置可编辑。预留的 L2–L3 默认为透明。旋钮按压与其他按键一样可单独改键，默认静音。
+
+从六层版本升级前，请将用到 L4、L5 的按键、宏和组合键改到保留的层。四层版本只使用 Numpad、Fn、L2 和 L3。旧层的内容不会自动合并到其他层。
 
 ### 修改旋钮
 
-在 Keymap 页面选择目标层，展开「旋转编码器配置」（Rotary Encoder Configuration）。选择 encoder，分别给顺时针和逆时针绑定动作。旋转动作会直接保存到键盘，修改触发时长后请等待写入完成再断开。6 层独立设置，每层默认顺时针加音量、逆时针减音量，触发时长 5 ms，每圈 30 步。按压在键位图中修改，按压改键需点 Save。
+在 Keymap 页面选择目标层，展开「旋转编码器配置」（Rotary Encoder Configuration）。选择 encoder，分别给顺时针和逆时针绑定动作。旋转动作会直接保存到键盘，修改触发时长后请等待写入完成再断开。4 层独立设置，每层默认顺时针加音量、逆时针减音量，触发时长 5 ms，每圈 30 步。按压在键位图中修改，按压改键需点 Save。
 
 例如保留 Numpad 层音量控制，在 Fn 层绑定顺时针下一曲、逆时针上一曲。短按住 Fn 转动后松开，检查普通层仍控制音量，重启后回读两层。
 
