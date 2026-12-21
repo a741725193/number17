@@ -96,11 +96,13 @@ static void line(int y, const char *s, bool invert) {
 }
 
 static void draw(void) {
-    char buf[6];
+    char buf[12];
     int selected = atomic_get(&focus);
     bool unlocked = zmk_studio_core_get_lock_state() == ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED;
     memset(frame, 0, sizeof(frame));
-    line(2, unlocked ? "DYA" : (zmk_ble_active_profile_is_connected() ? "CONN" : "ADV"), false);
+    const char *status = zmk_ble_active_profile_is_connected() ? "CONN" :
+                         (number17_adv_paused() ? "OFF" : "ADV");
+    line(2, unlocked ? "DYA" : status, false);
     for (int i = 0; i < 3; i++) {
         int x = i * 11;
         if (i == zmk_ble_active_profile_index()) {
@@ -162,7 +164,7 @@ static void refresh(struct k_work *work) {
 
 static K_WORK_DELAYABLE_DEFINE(redraw, refresh);
 
-static void request_frame(void) {
+void number17_redraw(void) {
     if (atomic_get(&ready)) {
         k_work_reschedule_for_queue(zmk_workqueue_lowprio_work_q(), &redraw, K_MSEC(12));
     }
@@ -170,14 +172,14 @@ static void request_frame(void) {
 
 static void clear_focus(struct k_work *work) {
     atomic_set(&focus, -1);
-    request_frame();
+    number17_redraw();
 }
 static K_WORK_DELAYABLE_DEFINE(unhighlight, clear_focus);
 
 void number17_highlight(enum preference pref) {
     atomic_set(&focus, pref);
     k_work_reschedule(&unhighlight, K_MSEC(1500));
-    request_frame();
+    number17_redraw();
 }
 
 static int panel_event(const zmk_event_t *eh) {
@@ -186,7 +188,7 @@ static int panel_event(const zmk_event_t *eh) {
         /* System OFF resets on wake. Cut the shared OLED/RGB rail first. */
         gpio_pin_set(port, 10, 1);
     } else {
-        request_frame();
+        number17_redraw();
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
@@ -209,7 +211,7 @@ static void start_panel(struct k_work *work) {
     for (address = 0x3c; address <= 0x3d; address++) {
         if (send(init, sizeof(init)) == 0) {
             atomic_set(&ready, 1);
-            request_frame();
+            number17_redraw();
             return;
         }
     }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <stdbool.h>
 
 enum preference { PREF_DEBOUNCE, PREF_SLEEP, PREF_OLED };
 #define MINUTE_MS 60000U
@@ -22,3 +23,5 @@ static inline uint32_t next_oled(uint32_t ms) {
 
 uint8_t number17_debounce_ms(void);
 void number17_highlight(enum preference pref);
+void number17_redraw(void);
+bool number17_adv_paused(void);

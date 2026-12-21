@@ -1,0 +1,10 @@
+diff --git a/app/src/ble.c b/app/src/ble.c
+--- a/app/src/ble.c
++++ b/app/src/ble.c
+@@ -197,2 +197,6 @@ int update_advertising(void) {
+     }
++    extern bool number17_adv_paused(void);
++    if (!directed_advertising_enabled && number17_adv_paused()) {
++        desired_adv = ZMK_ADV_NONE;
++    }
+     LOG_DBG("advertising from %d to %d", advertising_status, desired_adv);
