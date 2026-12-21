@@ -289,3 +289,50 @@
 +        }
          int err =
              read_cb(cb_arg, settings_layer_orders, MIN(len, ARRAY_SIZE(settings_layer_orders)));
+--- a/app/include/zmk/studio/custom.h
++++ b/app/include/zmk/studio/custom.h
+@@ -100,22 +100,19 @@
+  *       The encode function checks that the buffer is used only by one encoding at a time.
+  */
++#include "number17_responses.h"
++
+ #define ZMK_RPC_CUSTOM_SUBSYSTEM_RESPONSE_BUFFER(_subsystem_identifier, response_type)             \
+-    /** bufer */                                                                                   \
+-    static response_type zmk_rpc_custom_subsystem_response_buffer_##_subsystem_identifier;         \
+-    /** sequence (pseudo) pointer for buffer usage tracking */                                     \
+-    static void *zmk_rpc_custom_subsystem_response_buffer_seq_##_subsystem_identifier;             \
+-                                                                                                   \
+     static inline bool zmk_rpc_custom_subsystem_encode_response_##_subsystem_identifier(           \
+         pb_ostream_t *stream, const pb_field_t *payload_field, void *const *arg) {                 \
+-        const void *seq = (void *)*arg;                                                            \
+-        if (seq != zmk_rpc_custom_subsystem_response_buffer_seq_##_subsystem_identifier) {         \
++        uintptr_t seq = (uintptr_t)*arg;                                                           \
++        if (seq != number17_reply_seq) {                                                           \
+             LOG_DBG("response buffer is in use by other request: expected=%d current=%d",          \
+                     (int)seq,                                                                      \
+-                    (int)zmk_rpc_custom_subsystem_response_buffer_seq_##_subsystem_identifier);    \
++                    (int)number17_reply_seq);                                                      \
+             return false; /* buffer was used by others before encoding */                          \
+         }                                                                                          \
+         return zmk_rpc_custom_subsystem_encode_response_payload(                                   \
+             stream, payload_field, response_type##_fields,                                         \
+-            &zmk_rpc_custom_subsystem_response_buffer_##_subsystem_identifier);                    \
++            &number17_reply._subsystem_identifier);                                                \
+         /* NOTE: buffer cannot be released here because encode can be called multiple times */     \
+     }                                                                                              \
+@@ -123,12 +120,12 @@
+         *zmk_rpc_custom_subsystem_response_buffer_allocate_##_subsystem_identifier(                \
+             pb_callback_t *encode_response) {                                                      \
+-        zmk_rpc_custom_subsystem_response_buffer_##_subsystem_identifier =                         \
++        number17_reply._subsystem_identifier =                                                     \
+             (response_type)response_type##_init_zero;                                              \
+         encode_response->funcs.encode =                                                            \
+             zmk_rpc_custom_subsystem_encode_response_##_subsystem_identifier;                      \
+         encode_response->arg =                                                                     \
+-            ++zmk_rpc_custom_subsystem_response_buffer_seq_##_subsystem_identifier;                \
+-        return &zmk_rpc_custom_subsystem_response_buffer_##_subsystem_identifier;                  \
++            (void *)(++number17_reply_seq);                                                        \
++        return &number17_reply._subsystem_identifier;                                              \
+     }
+
+ /**
