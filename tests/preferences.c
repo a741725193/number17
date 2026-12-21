@@ -3,6 +3,7 @@
 #include <zmk/debounce.h>
 #include "preferences.h"
 #include "number17_radio.h"
+#include "link.h"
 
 static uint8_t threshold;
 uint8_t number17_debounce_ms(void) { return threshold; }
@@ -20,6 +21,18 @@ static void check_transition(struct zmk_debounce_state *state, bool pressed) {
 }
 
 int main(void) {
+    struct number17_request first = number17_next_request(0, 12);
+    assert(first.interval == 12 && first.latency == 30);
+    for (unsigned n = 1; n <= 2; ++n) {
+        struct number17_request fast = number17_next_request(n, 12);
+        assert(fast.interval == 6 && fast.latency == 60);
+    }
+    assert(number17_next_request(0, 9).interval == 6);
+    for (unsigned n = 0; n < 4; ++n) {
+        assert(!number17_next_request(n, 6).interval);
+    }
+    assert(!number17_next_request(3, 12).interval);
+    puts("BLE stages, early exit and bounded retry passed");
     for (int mtu = 23; mtu <= 517; mtu++) {
         int payload = number17_payload_size(mtu);
         assert(payload == (mtu < 30 ? mtu - 3 : 27));

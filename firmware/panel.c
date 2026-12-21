@@ -3,6 +3,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/bluetooth/conn.h>
 #include "number17_radio.h"
+#include "link.h"
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/sys/printk.h>
@@ -143,6 +144,12 @@ static void draw(void) {
     const char *status = zmk_ble_active_profile_is_connected() ? "CONN" :
                          (number17_adv_paused() ? "OFF" : "ADV");
     static const char *const stages[] = {"DYA", "SUB", "RPC", "OK", "ERR"};
+    unsigned layer = zmk_keymap_highest_layer_active();
+    if (layer == 1 && !unlocked && zmk_ble_active_profile_is_connected()) {
+        int rc = number17_link_result();
+        snprintk(buf, sizeof(buf), rc < 0 ? "E%d" : "S%d", rc < 0 ? -rc : rc);
+        status = buf;
+    }
     line(2, unlocked ? stages[atomic_get(&studio_stage)] : status, false);
     for (int i = 0; i < 3; i++) {
         int x = i * 11;
@@ -154,7 +161,6 @@ static void draw(void) {
             rect(x + 1, 21, 8, 1);
         }
     }
-    unsigned layer = zmk_keymap_highest_layer_active();
     if (layer != 1 || !draw_link()) {
         snprintk(buf, sizeof(buf), "L%u", layer);
         line(26, buf, false);

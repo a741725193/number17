@@ -32,9 +32,10 @@ if len(sys.argv) > 2:
                    "ZMK_KEYMAP_SETTINGS_STORAGE", "ZMK_SLEEP", "EC11", "ZMK_BATTERY_REPORTING"):
         assert f"CONFIG_{option}=y" in config, option
     assert "CONFIG_BT_MAX_PAIRED=3" in config
-    for p in ("MIN_INT=6", "MAX_INT=6", "LATENCY=0"):
+    for p in ("MIN_INT=6", "MAX_INT=6", "LATENCY=60", "TIMEOUT=600"):
         assert "CONFIG_BT_PERIPHERAL_PREF_" + p in config
-    assert "CONFIG_BT_GAP_AUTO_UPDATE_CONN_PARAMS=y" in config
+    assert "CONFIG_BT_GAP_AUTO_UPDATE_CONN_PARAMS=y" not in config
+    assert "CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY=60" in config
     assert "CONFIG_ZMK_STUDIO_LOCK_BLE_DIRECT_ADVERTISING_ON_UNLOCK=y" in config
     assert "CONFIG_ZMK_KSCAN_MATRIX_POLLING=y" not in config
 
