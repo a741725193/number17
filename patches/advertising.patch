@@ -241,3 +241,14 @@
 +    if (!editing && activity_settings.sleep_ms > 0 && inactive_time > activity_settings.sleep_ms &&
          !is_usb_power_present()) {
          // Put devices in suspend power mode before sleeping
+--- a/app/src/studio/custom_subsystem.c
++++ b/app/src/studio/custom_subsystem.c
+@@ -100,6 +100,6 @@
+     struct zmk_rpc_custom_subsystem *custom_subsys;
+     STRUCT_SECTION_GET(zmk_rpc_custom_subsystem, request->subsystem_index, &custom_subsys);
+-    if (custom_subsys->meta->security == ZMK_STUDIO_RPC_HANDLER_SECURED &&
+-        zmk_studio_core_get_lock_state() != ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED) {
++    /* All Number17 editor modules, including their settings, require physical unlock. */
++    if (zmk_studio_core_get_lock_state() != ZMK_STUDIO_CORE_LOCK_STATE_UNLOCKED) {
+         return ZMK_RPC_RESPONSE(meta, simple_error, zmk_meta_ErrorConditions_UNLOCK_REQUIRED);
+     }
