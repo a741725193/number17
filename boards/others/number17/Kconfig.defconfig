@@ -1,0 +1,6 @@
+if BOARD_NUMBER17
+
+config BT_CTLR
+    default BT
+
+endif

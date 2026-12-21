@@ -1,0 +1,8 @@
+description: Cycle a persistent numpad17 preference
+compatible: "number17,cycle"
+include: zero_param.yaml
+properties:
+  setting:
+    type: string
+    required: true
+    enum: ["debounce", "sleep", "oled"]
