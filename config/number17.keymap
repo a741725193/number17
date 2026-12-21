@@ -27,7 +27,8 @@
     combos {
         compatible = "zmk,combos";
         unlock_studio {
-            timeout-ms = <50>;
+            layers = <1>;  // avoid delaying ordinary keypad / and -
+            timeout-ms = <100>;
             key-positions = <1 3>;  // physical slash + minus
             bindings = <&studio_unlock>;
         };

@@ -1,6 +1,8 @@
 /* SSD1306 128x32 in the board's portrait orientation. The frame doubles as
  * four independent I2C packets, each below the nRF52832 EasyDMA limit. */
 #include <zephyr/kernel.h>
+#include <zephyr/bluetooth/conn.h>
+#include "number17_radio.h"
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/sys/printk.h>
@@ -24,9 +26,22 @@ static uint8_t address;
 static uint8_t frame[4][129];
 static atomic_t focus = ATOMIC_INIT(-1);
 static atomic_t ready;
+static atomic_t studio_stage;
+
+void number17_studio_stage(enum number17_stage stage) {
+    if (stage == STUDIO_CONFIRMED && atomic_get(&studio_stage) != STUDIO_REQUEST) {
+        return; /* A lock-state indication alone does not prove a round trip. */
+    }
+    if (atomic_set(&studio_stage, stage) != stage) {
+        number17_redraw();
+    }
+}
 
 /* Same 5x7 glyphs as src/oled_ui.rs. */
 static const uint8_t font[][7] = {
+    ['.' - '%'] = {0, 0, 0, 0, 0, 0x06, 0x06},
+    ['R' - '%'] = {0x1e, 0x11, 0x11, 0x1e, 0x14, 0x12, 0x11},
+    ['U' - '%'] = {0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e},
     ['B' - '%'] = {0x1e, 0x11, 0x11, 0x1e, 0x11, 0x11, 0x1e},
     ['T' - '%'] = {0x1f, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04},
     ['L' - '%'] = {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1f},
@@ -95,6 +110,31 @@ static void line(int y, const char *s, bool invert) {
     text((33 - 6 * (int)MIN(strlen(s), 5)) / 2, y, s);
 }
 
+/* Read negotiated values only when rendering the Fn layer. */
+static bool draw_link(void) {
+    struct bt_conn *conn = zmk_ble_active_profile_conn();
+    if (!conn) {
+        return false;
+    }
+    struct bt_conn_info info;
+    int rc = bt_conn_get_info(conn, &info);
+    bt_conn_unref(conn);
+    if (rc || info.state != BT_CONN_STATE_CONNECTED) {
+        return false;
+    }
+    char buf[16];
+    unsigned us = (unsigned)info.le.interval * 1250U;
+    if (us % 1000 == 0) {
+        snprintk(buf, sizeof(buf), "%u", us / 1000);
+    } else {
+        snprintk(buf, sizeof(buf), "%u.%02u", us / 1000, (us % 1000) / 10);
+    }
+    line(26, buf, false);
+    snprintk(buf, sizeof(buf), "P%u", (unsigned)info.le.latency);
+    line(40, buf, false);
+    return true;
+}
+
 static void draw(void) {
     char buf[12];
     int selected = atomic_get(&focus);
@@ -102,7 +142,8 @@ static void draw(void) {
     memset(frame, 0, sizeof(frame));
     const char *status = zmk_ble_active_profile_is_connected() ? "CONN" :
                          (number17_adv_paused() ? "OFF" : "ADV");
-    line(2, unlocked ? "DYA" : status, false);
+    static const char *const stages[] = {"DYA", "SUB", "RPC", "OK", "ERR"};
+    line(2, unlocked ? stages[atomic_get(&studio_stage)] : status, false);
     for (int i = 0; i < 3; i++) {
         int x = i * 11;
         if (i == zmk_ble_active_profile_index()) {
@@ -113,11 +154,14 @@ static void draw(void) {
             rect(x + 1, 21, 8, 1);
         }
     }
-    snprintk(buf, sizeof(buf), "L%u", (unsigned)zmk_keymap_highest_layer_active());
-    line(26, buf, false);
+    unsigned layer = zmk_keymap_highest_layer_active();
+    if (layer != 1 || !draw_link()) {
+        snprintk(buf, sizeof(buf), "L%u", layer);
+        line(26, buf, false);
+        snprintk(buf, sizeof(buf), "%u%%", (unsigned)zmk_battery_state_of_charge());
+        line(40, buf, false);
+    }
     rect(7, 35, 17, 1);
-    snprintk(buf, sizeof(buf), "%u%%", (unsigned)zmk_battery_state_of_charge());
-    line(40, buf, false);
     rect(7, 49, 17, 1);
     line(54, "SLEEP", false);
     snprintk(buf, sizeof(buf), "%uh", zmk_activity_get_sleep_ms() / HOUR_MS);
@@ -184,6 +228,10 @@ void number17_highlight(enum preference pref) {
 
 static int panel_event(const zmk_event_t *eh) {
     const struct zmk_activity_state_changed *ev = as_zmk_activity_state_changed(eh);
+    if (as_zmk_studio_core_lock_state_changed(eh) &&
+        zmk_studio_core_get_lock_state() == ZMK_STUDIO_CORE_LOCK_STATE_LOCKED) {
+        atomic_set(&studio_stage, STUDIO_WAITING);
+    }
     if (ev && ev->state == ZMK_ACTIVITY_SLEEP) {
         /* System OFF resets on wake. Cut the shared OLED/RGB rail first. */
         gpio_pin_set(port, 10, 1);

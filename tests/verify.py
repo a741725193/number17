@@ -21,7 +21,9 @@ for rc, base, fn in [((2, 3), "kp C_MUTE", "kp C_MUTE"),
                      ((4, 2), "kp KP_DOT", "sleep_time")]:
     i = positions.index(rc)
     assert (bindings[0][i], bindings[1][i]) == (base, fn)
-assert "key-positions = <1 3>" in keymap and "&studio_unlock" in keymap
+unlock = keymap.split("unlock_studio {")[1].split("};")[0]
+assert "layers = <1>" in unlock and "key-positions = <1 3>" in unlock
+assert "&studio_unlock" in unlock and bindings[0][0] == "mo 1"
 assert bindings[0][1] == "kp KP_SLASH" and bindings[0][3] == "kp KP_MINUS"
 
 if len(sys.argv) > 2:
@@ -30,6 +32,11 @@ if len(sys.argv) > 2:
                    "ZMK_KEYMAP_SETTINGS_STORAGE", "ZMK_SLEEP", "EC11", "ZMK_BATTERY_REPORTING"):
         assert f"CONFIG_{option}=y" in config, option
     assert "CONFIG_BT_MAX_PAIRED=3" in config
+    for p in ("MIN_INT=6", "MAX_INT=6", "LATENCY=0"):
+        assert "CONFIG_BT_PERIPHERAL_PREF_" + p in config
+    assert "CONFIG_BT_GAP_AUTO_UPDATE_CONN_PARAMS=y" in config
+    assert "CONFIG_ZMK_STUDIO_LOCK_BLE_DIRECT_ADVERTISING_ON_UNLOCK=y" in config
+    assert "CONFIG_ZMK_KSCAN_MATRIX_POLLING=y" not in config
 
 image = {}
 base = 0

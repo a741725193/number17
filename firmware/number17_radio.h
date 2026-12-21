@@ -1,0 +1,19 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stdint.h>
+
+enum number17_stage {
+    STUDIO_WAITING, STUDIO_SUBSCRIBED, STUDIO_REQUEST, STUDIO_CONFIRMED, STUDIO_ERROR,
+};
+void number17_studio_stage(enum number17_stage stage);
+bool number17_adv_paused(void);
+
+/* A GATT indication carries a one-byte opcode and a two-byte handle.
+ * Keep the original transport's 27-byte RAM buffer limit. */
+static inline uint16_t number17_payload_size(uint16_t mtu) {
+    if (mtu <= 23) {
+        return 20;
+    }
+    return mtu < 30 ? mtu - 3 : 27;
+}

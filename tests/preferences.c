@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <zmk/debounce.h>
 #include "preferences.h"
+#include "number17_radio.h"
 
 static uint8_t threshold;
 uint8_t number17_debounce_ms(void) { return threshold; }
@@ -19,6 +20,12 @@ static void check_transition(struct zmk_debounce_state *state, bool pressed) {
 }
 
 int main(void) {
+    for (int mtu = 23; mtu <= 517; mtu++) {
+        int payload = number17_payload_size(mtu);
+        assert(payload == (mtu < 30 ? mtu - 3 : 27));
+        assert(payload + 3 <= mtu);
+    }
+    puts("GATT indication sizes passed for ATT MTUs 23 through 517");
     struct zmk_debounce_state state = {0};
     threshold = 1;
     for (int ms = 1; ms <= 25; ms++) {

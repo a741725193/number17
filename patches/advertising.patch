@@ -1,10 +1,145 @@
-diff --git a/app/src/ble.c b/app/src/ble.c
 --- a/app/src/ble.c
 +++ b/app/src/ble.c
-@@ -197,2 +197,6 @@ int update_advertising(void) {
-     }
-+    extern bool number17_adv_paused(void);
+@@ -33,4 +33,6 @@
+
+ #include <zmk/ble.h>
++#include "studio/uuid.h"
++#include "number17_radio.h"
+ #include <zmk/keys.h>
+ #include <zmk/split/bluetooth/uuid.h>
+@@ -168,6 +170,29 @@
+     advertising_status = ZMK_ADV_DIR;
+
++/* Web Bluetooth can filter on either Studio or Battery. During unlock
++ * use 3 + 6 + 18 bytes in primary advertising, name in the scan response.
++ * Outside the unlock window retain normal ZMK HID advertising. */
++static int start_number17_adv(void) {
++    if (!directed_advertising_enabled) {
++        return bt_le_adv_start(ZMK_ADV_CONN_NAME, zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), NULL, 0);
++    }
++    static const struct bt_data web_ad[] = {
++        BT_DATA_BYTES(BT_DATA_FLAGS, BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR),
++        BT_DATA_BYTES(BT_DATA_UUID16_SOME, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL),
++                      BT_UUID_16_ENCODE(BT_UUID_BAS_VAL)),
++        BT_DATA_BYTES(BT_DATA_UUID128_ALL, ZMK_STUDIO_BT_SERVICE_UUID),
++    };
++    int rc = bt_le_adv_start(BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN | BT_LE_ADV_OPT_USE_NAME,
++                                              BT_GAP_ADV_FAST_INT_MIN_2,
++                                              BT_GAP_ADV_FAST_INT_MAX_2, NULL),
++                             web_ad, ARRAY_SIZE(web_ad), NULL, 0);
++    if (rc < 0) {
++        number17_studio_stage(STUDIO_ERROR);
++    }
++    return rc;
++}
++
+ #define CHECKED_OPEN_ADV()                                                                         \
+-    err = bt_le_adv_start(ZMK_ADV_CONN_NAME, zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), NULL, 0);         \
++    err = start_number17_adv();                                                                    \
+     if (err) {                                                                                     \
+         LOG_ERR("Advertising failed to start (err %d)", err);                                      \
+@@ -195,4 +220,7 @@
+     } else if (directed_advertising_enabled) {
+         desired_adv = ZMK_ADV_CONN; // TODO: Change back to ZMK_ADV_DIR when fixed
++    }
 +    if (!directed_advertising_enabled && number17_adv_paused()) {
 +        desired_adv = ZMK_ADV_NONE;
-+    }
+     }
      LOG_DBG("advertising from %d to %d", advertising_status, desired_adv);
+@@ -380,4 +408,8 @@
+
+ int zmk_ble_set_directed_advertising(bool enable) {
++    if (advertising_status == ZMK_ADV_CONN && directed_advertising_enabled != enable) {
++        int err;
++        CHECKED_ADV_STOP();
++    }
+     directed_advertising_enabled = enable;
+     return update_advertising();
+--- a/app/src/studio/gatt_rpc_transport.c
++++ b/app/src/studio/gatt_rpc_transport.c
+@@ -18,4 +18,5 @@
+ #include <zmk/studio/rpc.h>
+ #include "uuid.h"
++#include "number17_radio.h"
+
+ #include <zephyr/logging/log.h>
+@@ -33,4 +34,5 @@
+     bool notif_enabled = (value == BT_GATT_CCC_INDICATE);
+
++    number17_studio_stage(notif_enabled ? STUDIO_SUBSCRIBED : STUDIO_WAITING);
+     LOG_INF("RPC Notifications %s", notif_enabled ? "enabled" : "disabled");
+
+@@ -63,22 +65,16 @@
+ static ssize_t write_rpc_req(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
+                              uint16_t len, uint16_t offset, uint8_t flags) {
+-    if (!handling_rx) {
+-        return len;
+-    }
+-
+-    uint32_t copied = 0;
++    if (!handling_rx || offset != 0) {
++        number17_studio_stage(STUDIO_ERROR);
++        return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
++    }
+     struct ring_buf *rpc_buf = zmk_rpc_get_rx_buf();
+-    while (copied < len) {
+-        uint8_t *buffer;
+-        uint32_t claim_len = ring_buf_put_claim(rpc_buf, &buffer, len - copied);
+-
+-        if (claim_len > 0) {
+-            memcpy(buffer, ((uint8_t *)buf) + copied, claim_len);
+-            copied += claim_len;
+-        }
+-
+-        ring_buf_put_finish(rpc_buf, claim_len);
+-    }
+-
++    /* A full ring must not spin in the Bluetooth receive thread. */
++    if (ring_buf_space_get(rpc_buf) < len) {
++        number17_studio_stage(STUDIO_ERROR);
++        return BT_GATT_ERR(BT_ATT_ERR_INSUFFICIENT_RESOURCES);
++    }
++    ring_buf_put(rpc_buf, buf, len);
++    number17_studio_stage(STUDIO_REQUEST);
+     zmk_rpc_rx_notify();
+
+@@ -95,11 +91,5 @@
+
+ static uint16_t get_notify_size_for_conn(struct bt_conn *conn) {
+-    uint16_t notify_size = 23; // Default MTU size unless negotiated higher
+-    struct bt_conn_info conn_info;
+-    if (conn && bt_conn_get_info(conn, &conn_info) >= 0) {
+-        notify_size = conn_info.le.data_len->tx_max_len;
+-    }
+-
+-    return notify_size;
++    return number17_payload_size(conn ? bt_gatt_get_mtu(conn) : 23);
+ }
+
+@@ -148,7 +138,14 @@
+     uint16_t notify_size = MIN(get_notify_size_for_conn(conn), sizeof(indicate_buffer));
+
++    if (!bt_gatt_is_subscribed(conn, &rpc_interface.attrs[2], BT_GATT_CCC_INDICATE)) {
++        /* Unlock itself emits a notification before the browser subscribes. */
++        ring_buf_reset(tx_buf);
++        bt_conn_unref(conn);
++        return;
++    }
+     if (ring_buf_size_get(tx_buf) > 0) {
+         int ret = k_sem_take(&indicate_sem, K_NO_WAIT);
+         if (ret < 0) {
++            bt_conn_unref(conn);
+             return;
+         }
+@@ -169,4 +166,5 @@
+         int err = bt_gatt_indicate(conn, &rpc_indicate_params);
+         if (err < 0) {
++            number17_studio_stage(STUDIO_ERROR);
+             LOG_WRN("Failed to notify the response %d", err);
+             k_sem_give(&indicate_sem);
+@@ -184,4 +182,5 @@
+
+ static void indicate_cb(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err) {
++    number17_studio_stage(err ? STUDIO_ERROR : STUDIO_CONFIRMED);
+     k_sem_give(&indicate_sem);
+     k_work_submit(&notify_tx_work);
