@@ -5,23 +5,40 @@
 
 #define NUMBER17_LINK_ATTEMPTS 3
 
-struct number17_request {
-    uint16_t interval;
-    uint16_t latency;
+/* Zephyr interval units are 1.25 ms: 6, 9, 12 = 7.5, 11.25, 15 ms. */
+static inline bool number17_known_interval(uint16_t interval) {
+    return interval == 6 || interval == 9 || interval == 12;
+}
+
+struct number17_plan {
+    uint16_t last;
+    uint8_t preferred;
+    uint8_t attempts;
+    bool keep_interval;
 };
 
-/* Interval units are 1.25 ms. Use RMK's intermediate step only at initial
- * connection. A Studio session transition always goes straight to 7.5 ms. */
-static inline struct number17_request number17_next_request(unsigned step, uint16_t interval,
-                                                            uint16_t latency, uint16_t target,
-                                                            bool initial) {
-    if (step >= NUMBER17_LINK_ATTEMPTS || (interval == 6 && latency == target)) {
-        return (struct number17_request){0};
+/* The caller supplies the current controller readback, never an assumed
+ * result from the previous request. Zero means no more updates. */
+static inline uint16_t number17_next_request(const struct number17_plan *plan, uint16_t current,
+                                            uint16_t latency, uint16_t target) {
+    if (plan->attempts >= NUMBER17_LINK_ATTEMPTS || current < 6) {
+        return 0;
     }
-    if (initial && step == 0 && interval >= 12) {
-        return (struct number17_request){12, 30};
+    uint16_t next = current;
+    if (!plan->keep_interval) {
+        if (!plan->attempts) {
+            next = plan->preferred ? plan->preferred : 6;
+        } else if (current > plan->last && plan->last < 12) {
+            next = plan->last < 9 ? 9 : 12;
+        } else if (current > 12) {
+            return 0; /* Host rejected even the compatibility interval. */
+        }
     }
-    return (struct number17_request){6, target};
+    /* Never slow down a better link, including non-standard host choices. */
+    if (next >= current) {
+        return latency == target ? 0 : current;
+    }
+    return next;
 }
 
 int number17_link_result(void);

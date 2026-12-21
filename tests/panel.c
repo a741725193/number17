@@ -36,7 +36,7 @@ int main(void) {
         check();
     }
     strcpy(view.layer, "7.50");
-    strcpy(view.battery, "P60");
+    strcpy(view.battery, "P15");
     strcpy(view.footer, "4.18V");
     strcpy(view.status, "RPC");
     view.numlock = false;

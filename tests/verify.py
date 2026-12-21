@@ -47,7 +47,7 @@ if len(sys.argv) > 2:
     assert "CONFIG_ZMK_BATTERY_VOLTAGE_DIVIDER=y" in config
     assert "CONFIG_ZMK_BATTERY_REPORTING_FETCH_MODE_STATE_OF_CHARGE=y" in config
     assert "CONFIG_ZMK_BATTERY_REPORT_INTERVAL=60" in config
-    for p in ("MIN_INT=6", "MAX_INT=6", "LATENCY=60", "TIMEOUT=600"):
+    for p in ("MIN_INT=6", "MAX_INT=6", "LATENCY=15", "TIMEOUT=600"):
         assert "CONFIG_BT_PERIPHERAL_PREF_" + p in config
     assert "CONFIG_BT_GAP_AUTO_UPDATE_CONN_PARAMS=y" not in config
     assert "CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY=0" in config

@@ -55,28 +55,40 @@ static void test_studio(void) {
 
 int main(void) {
     test_studio();
-    struct number17_request first = number17_next_request(0, 12, 0, 60, true);
-    assert(first.interval == 12 && first.latency == 30);
-    for (unsigned n = 1; n <= 2; ++n) {
-        struct number17_request fast = number17_next_request(n, 12, 30, 60, true);
-        assert(fast.interval == 6 && fast.latency == 60);
+    struct number17_plan plan = {0};
+    /* No remembered interval: fast, HID alternative, compatibility, stop. */
+    for (int i = 0; i < 3; ++i) {
+        uint16_t req = number17_next_request(&plan, 24, 0, 15);
+        assert(req == 6 + 3 * i);
+        plan.last = req;
+        plan.attempts++;
+        assert(!number17_next_request(&plan, req, 15, 15));
     }
-    assert(number17_next_request(0, 9, 0, 60, true).interval == 6);
-    for (unsigned n = 0; n < 4; ++n) {
-        assert(!number17_next_request(n, 6, 60, 60, true).interval);
-        assert(!number17_next_request(n, 6, 0, 0, false).interval);
-    }
-    assert(number17_next_request(0, 6, 0, 60, true).latency == 60);
-    assert(number17_next_request(0, 12, 30, 0, false).interval == 6);
-    for (int target = 0; target <= 60; target += 60) {
-        for (unsigned n = 0; n < 3; ++n) {
-            struct number17_request req = number17_next_request(n, 6, 60 - target, target, false);
-            assert(req.interval == 6 && req.latency == target);
+    assert(!number17_next_request(&plan, 24, 0, 15));
+    plan = (struct number17_plan){0};
+    assert(!number17_next_request(&plan, 6, 15, 15));
+    assert(number17_next_request(&plan, 6, 0, 15) == 6);
+    assert(number17_next_request(&plan, 12, 15, 15) == 6);
+    plan = (struct number17_plan){.last = 6, .attempts = 1};
+    assert(number17_next_request(&plan, 12, 30, 15) == 9);
+    assert(!number17_next_request(&plan, 9, 15, 15));
+    assert(number17_next_request(&plan, 9, 0, 15) == 9);
+    for (int pref = 6; pref <= 12; pref += 3) {
+        plan = (struct number17_plan){.preferred = pref};
+        assert(number17_next_request(&plan, 24, 0, 15) == pref);
+        assert(!number17_next_request(&plan, pref, 15, 15));
+        for (int current = 6; current <= 48; current++) {
+            assert(number17_next_request(&plan, current, 30, 15) <= current);
         }
-        assert(!number17_next_request(3, 6, 60 - target, target, false).interval);
-        assert(!number17_next_request(3, 12, 30, target, true).interval);
     }
-    puts("BLE stages, P60/P0 changes at 7.5 ms and bounded retry passed");
+    plan = (struct number17_plan){.keep_interval = true};
+    for (int current = 6; current <= 48; current++) {
+        assert(number17_next_request(&plan, current, 15, 0) == current);
+        assert(number17_next_request(&plan, current, 0, 15) == current);
+        assert(!number17_next_request(&plan, current, 15, 15));
+        assert(!number17_next_request(&plan, current, 0, 0));
+    }
+    puts("BLE P15, staged fallback, preferred intervals and Studio P0 transitions passed");
     for (int mtu = 23; mtu <= 517; mtu++) {
         int payload = number17_payload_size(mtu);
         assert(payload == (mtu < 30 ? mtu - 3 : 27));

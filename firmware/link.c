@@ -1,6 +1,7 @@
 /* Negotiate on the active, paired BLE link. Never retain a connection
  * pointer across the delay or apply a previous profile's retry to a new one. */
 #include <zephyr/kernel.h>
+#include <zephyr/settings/settings.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zmk/ble.h>
 #include <zmk/events/ble_active_profile_changed.h>
@@ -10,8 +11,51 @@
 
 static atomic_t generation;
 static atomic_t result;
-static unsigned step;
-static bool studio, initial;
+static struct number17_plan plan;
+static bool studio;
+
+/* Each settings key belongs to one profile and one bonded identity.
+ * P15 is global, so only store the successful normal-mode interval. */
+struct link_memory {
+    bt_addr_le_t peer;
+    uint8_t interval;
+};
+static struct link_memory history[ZMK_BLE_PROFILE_COUNT];
+BUILD_ASSERT(ZMK_BLE_PROFILE_COUNT == 3);
+static const char *const keys[] = {"n17link/0", "n17link/1", "n17link/2"};
+
+static int load_history(const char *name, size_t len, settings_read_cb read_cb, void *arg) {
+    if (!name || name[0] < '0' || name[0] > '2' || name[1]) {
+        return -ENOENT;
+    }
+    struct link_memory item;
+    if (len == sizeof(item) && read_cb(arg, &item, len) == sizeof(item) &&
+        number17_known_interval(item.interval)) {
+        history[name[0] - '0'] = item;
+    }
+    return 0;
+}
+SETTINGS_STATIC_HANDLER_DEFINE(number17_link_memory, "n17link", NULL, load_history, NULL, NULL);
+
+static void forget_changed_peers(void) {
+    for (int i = 0; i < ZMK_BLE_PROFILE_COUNT; i++) {
+        if (history[i].interval && bt_addr_le_cmp(&history[i].peer, zmk_ble_profile_address(i))) {
+            history[i].interval = 0;
+            settings_delete(keys[i]);
+        }
+    }
+}
+
+static void remember(int index, const bt_addr_le_t *peer, uint16_t interval) {
+    if (!number17_known_interval(interval) ||
+        (history[index].interval == interval && !bt_addr_le_cmp(&history[index].peer, peer))) {
+        return;
+    }
+    struct link_memory item = {.peer = *peer, .interval = interval};
+    if (!settings_save_one(keys[index], &item, sizeof(item))) {
+        history[index] = item;
+    }
+}
 
 int number17_link_result(void) {
     return atomic_get(&result);
@@ -22,31 +66,45 @@ static K_WORK_DELAYABLE_DEFINE(link_work, negotiate);
 
 static void negotiate(struct k_work *work) {
     const atomic_val_t token = atomic_get(&generation);
+    int index = zmk_ble_active_profile_index();
+    if (index < 0 || index >= ZMK_BLE_PROFILE_COUNT || zmk_ble_profile_is_open(index)) {
+        return;
+    }
     struct bt_conn *conn = zmk_ble_active_profile_conn();
     if (!conn) {
         return;
     }
     struct bt_conn_info info;
     if (bt_conn_get_info(conn, &info) || info.state != BT_CONN_STATE_CONNECTED ||
-        info.role != BT_CONN_ROLE_PERIPHERAL || token != atomic_get(&generation)) {
+        info.role != BT_CONN_ROLE_PERIPHERAL || !info.le.dst ||
+        bt_addr_le_cmp(info.le.dst, zmk_ble_profile_address(index)) ||
+        token != atomic_get(&generation)) {
         bt_conn_unref(conn);
         return;
     }
 
     const uint16_t target = studio ? CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY
                                    : CONFIG_BT_PERIPHERAL_PREF_LATENCY;
-    const struct number17_request request =
-        number17_next_request(step, info.le.interval, info.le.latency, target, initial);
-    if (!request.interval) {
+    if (!plan.attempts && !bt_addr_le_cmp(info.le.dst, &history[index].peer)) {
+        plan.preferred = history[index].interval;
+    }
+    uint16_t request = number17_next_request(&plan, info.le.interval, info.le.latency, target);
+    /* Keep the 6 s supervision timeout valid even on a slow host-selected link. */
+    if (!request || request * (target + 1U) >= CONFIG_BT_PERIPHERAL_PREF_TIMEOUT * 4U) {
+        bt_addr_le_t peer = *info.le.dst;
+        uint16_t interval = info.le.interval;
         bt_conn_unref(conn);
+        if (!plan.keep_interval && info.le.latency == target && token == atomic_get(&generation)) {
+            remember(index, &peer, interval);
+        }
         number17_redraw();
         return;
     }
 
     const struct bt_le_conn_param params = {
-        .interval_min = request.interval,
-        .interval_max = request.interval,
-        .latency = request.latency,
+        .interval_min = request,
+        .interval_max = request,
+        .latency = target,
         .timeout = CONFIG_BT_PERIPHERAL_PREF_TIMEOUT,
     };
     int rc = bt_conn_le_param_update(conn, &params);
@@ -56,24 +114,23 @@ static void negotiate(struct k_work *work) {
     }
 
     /* A zero return only means the stack accepted the request locally. */
-    step++;
-    atomic_set(&result, rc < 0 ? rc : (int)step);
+    plan.last = request;
+    plan.attempts++;
+    atomic_set(&result, rc < 0 ? rc : (int)plan.attempts);
     number17_redraw();
-    if (step < NUMBER17_LINK_ATTEMPTS) {
-        k_work_reschedule(&link_work, K_SECONDS(5));
-    }
+    /* Also check the final response before deciding whether to persist it. */
+    k_work_reschedule(&link_work, K_SECONDS(5));
 }
 
 /* Both the activity tick and profile restart run on the system workqueue.
  * Reset the retry budget only when the profile or live session changes. */
 static void begin_requests(bool editing, bool new_profile) {
     studio = editing;
-    initial = new_profile && !editing;
+    plan = (struct number17_plan){.keep_interval = !new_profile || editing};
     k_work_cancel_delayable(&link_work);
-    step = 0;
     atomic_set(&result, 0);
     if (zmk_ble_active_profile_is_connected()) {
-        k_work_reschedule(&link_work, initial ? K_MSEC(5100) : K_NO_WAIT);
+        k_work_reschedule(&link_work, new_profile ? K_MSEC(5100) : K_NO_WAIT);
     }
     number17_redraw();
 }
@@ -85,6 +142,7 @@ void number17_link_set_studio(bool editing) {
 }
 
 static void restart(struct k_work *work) {
+    forget_changed_peers();
     begin_requests(number17_studio_connected(), true);
 }
 static K_WORK_DEFINE(restart_work, restart);
