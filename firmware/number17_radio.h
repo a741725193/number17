@@ -4,9 +4,12 @@
 #include <stdint.h>
 
 enum number17_stage {
-    STUDIO_WAITING, STUDIO_SUBSCRIBED, STUDIO_REQUEST, STUDIO_CONFIRMED, STUDIO_ERROR,
+    STUDIO_WAITING, STUDIO_SUBSCRIBED, STUDIO_REQUEST, STUDIO_CONFIRMED, STUDIO_ADV_ERROR,
+    STUDIO_RX_ERROR, STUDIO_FULL_ERROR, STUDIO_TX_ERROR, STUDIO_ACK_ERROR,
 };
 void number17_studio_stage(enum number17_stage stage);
+void number17_browser_closed(void);
+void number17_adv_started(void);
 bool number17_adv_paused(void);
 bool number17_studio_connected(void);
 void number17_link_set_studio(bool editing);

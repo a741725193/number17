@@ -37,6 +37,13 @@ static atomic_t focus = ATOMIC_INIT(-1);
 static atomic_t ready;
 static atomic_t studio_stage;
 
+void number17_adv_started(void) {
+    /* Do not overwrite RPC progress if a browser already reconnected. */
+    if (atomic_cas(&studio_stage, STUDIO_ADV_ERROR, STUDIO_WAITING)) {
+        number17_redraw();
+    }
+}
+
 void number17_studio_stage(enum number17_stage stage) {
     if (stage == STUDIO_CONFIRMED && atomic_get(&studio_stage) != STUDIO_REQUEST) {
         return; /* A lock-state indication alone does not prove a round trip. */
@@ -64,6 +71,7 @@ static const uint8_t font[][7] = {
     ['C' - '%'] = {0x0e, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0e},
     ['K' - '%'] = {0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11},
     ['A' - '%'] = {0x0e, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x11},
+    ['X' - '%'] = {0x11, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0x11},
     ['V' - '%'] = {0x11, 0x11, 0x11, 0x11, 0x11, 0x0a, 0x04},
     ['F' - '%'] = {0x1f, 0x10, 0x10, 0x1e, 0x10, 0x10, 0x10},
     ['h' - '%'] = {0x10, 0x10, 0x1e, 0x11, 0x11, 0x11, 0x11},
@@ -142,7 +150,7 @@ static bool capture_link(void) {
 }
 
 static void capture(void) {
-    static const char *const stages[] = {"DYA", "SUB", "RPC", "OK", "ERR"};
+    static const char *const stages[] = {"DYA", "SUB", "RPC", "OK", "EAD", "ERX", "EBF", "ETX", "EAC"};
     unsigned layer = zmk_keymap_highest_layer_active();
     bool connected = zmk_ble_active_profile_is_connected();
     view.selected = atomic_get(&focus);

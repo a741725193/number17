@@ -7,7 +7,7 @@
 +#include "number17_radio.h"
  #include <zmk/keys.h>
  #include <zmk/split/bluetooth/uuid.h>
-@@ -168,6 +170,29 @@
+@@ -168,6 +170,31 @@
      advertising_status = ZMK_ADV_DIR;
 
 +/* Web Bluetooth can filter on either Studio or Battery. During unlock
@@ -28,7 +28,9 @@
 +                                              BT_GAP_ADV_FAST_INT_MAX_2, NULL),
 +                             web_ad, ARRAY_SIZE(web_ad), NULL, 0);
 +    if (rc < 0) {
-+        number17_studio_stage(STUDIO_ERROR);
++        number17_studio_stage(STUDIO_ADV_ERROR);
++    } else {
++        number17_adv_started();
 +    }
 +    return rc;
 +}
@@ -38,7 +40,7 @@
 +    err = start_number17_adv();                                                                    \
      if (err) {                                                                                     \
          LOG_ERR("Advertising failed to start (err %d)", err);                                      \
-@@ -195,4 +220,7 @@
+@@ -195,4 +222,7 @@
      } else if (directed_advertising_enabled) {
          desired_adv = ZMK_ADV_CONN; // TODO: Change back to ZMK_ADV_DIR when fixed
 +    }
@@ -46,15 +48,58 @@
 +        desired_adv = ZMK_ADV_NONE;
      }
      LOG_DBG("advertising from %d to %d", advertising_status, desired_adv);
-@@ -380,4 +408,8 @@
+@@ -379,7 +409,50 @@
+ }
 
- int zmk_ble_set_directed_advertising(bool enable) {
-+    if (advertising_status == ZMK_ADV_CONN && directed_advertising_enabled != enable) {
++/* A browser can drop its CCC subscription without disconnecting HID.
++ * Refresh only the advertiser, never the connection or bond. */
++static void web_refresh(struct k_work *work);
++static K_WORK_DELAYABLE_DEFINE(web_work, web_refresh);
++static atomic_t web_retries;
++
++static int restart_advertiser(void) {
++    if (advertising_status == ZMK_ADV_CONN) {
 +        int err;
 +        CHECKED_ADV_STOP();
 +    }
++    return update_advertising();
++}
++
++static int refresh_web_adv(void) {
++    int rc = restart_advertiser();
++    if (rc < 0) {
++        number17_studio_stage(STUDIO_ADV_ERROR);
++        if (atomic_inc(&web_retries) < 3) {
++            k_work_reschedule(&web_work, K_MSEC(500));
++        }
++    }
++    return rc;
++}
++
++static void web_refresh(struct k_work *work) {
++    if (directed_advertising_enabled && !number17_studio_connected()) {
++        refresh_web_adv();
++    }
++}
++
++void number17_browser_closed(void) {
++    atomic_clear(&web_retries);
++    k_work_reschedule(&web_work, K_MSEC(250));
++}
++
+ int zmk_ble_set_directed_advertising(bool enable) {
++    k_work_cancel_delayable(&web_work);
++    atomic_clear(&web_retries);
++    bool changed = directed_advertising_enabled != enable;
      directed_advertising_enabled = enable;
-     return update_advertising();
+-    return update_advertising();
++    if (enable) {
++        /* A repeated physical unlock also repairs stale controller state. */
++        return refresh_web_adv();
++    }
++    return changed ? restart_advertiser() : update_advertising();
+ }
+
 --- a/app/src/studio/gatt_rpc_transport.c
 +++ b/app/src/studio/gatt_rpc_transport.c
 @@ -18,4 +18,7 @@
@@ -71,11 +116,12 @@
 +static atomic_t request_link = ATOMIC_INIT(-1);
 
  static K_SEM_DEFINE(indicate_sem, 1, 1);
-@@ -33,23 +37,12 @@
+@@ -33,23 +37,13 @@
      bool notif_enabled = (value == BT_GATT_CCC_INDICATE);
 
 +    if (!notif_enabled) {
 +        atomic_set(&request_link, -1);
++        number17_browser_closed();
 +    }
 +    number17_studio_stage(notif_enabled ? STUDIO_SUBSCRIBED : STUDIO_WAITING);
      LOG_INF("RPC Notifications %s", notif_enabled ? "enabled" : "disabled");
@@ -101,7 +147,7 @@
 +     * on its own must not switch the keyboard to Studio latency. */
  }
 
-@@ -63,22 +56,19 @@
+@@ -63,22 +57,19 @@
  static ssize_t write_rpc_req(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf,
                               uint16_t len, uint16_t offset, uint8_t flags) {
 -    if (!handling_rx) {
@@ -110,7 +156,7 @@
 -
 -    uint32_t copied = 0;
 +    if (!handling_rx || offset != 0) {
-+        number17_studio_stage(STUDIO_ERROR);
++        number17_studio_stage(STUDIO_RX_ERROR);
 +        return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
 +    }
      struct ring_buf *rpc_buf = zmk_rpc_get_rx_buf();
@@ -128,7 +174,7 @@
 -
 +    /* A full ring must not spin in the Bluetooth receive thread. */
 +    if (ring_buf_space_get(rpc_buf) < len) {
-+        number17_studio_stage(STUDIO_ERROR);
++        number17_studio_stage(STUDIO_FULL_ERROR);
 +        return BT_GATT_ERR(BT_ATT_ERR_INSUFFICIENT_RESOURCES);
 +    }
 +    ring_buf_put(rpc_buf, buf, len);
@@ -138,7 +184,7 @@
 +    number17_studio_stage(STUDIO_REQUEST);
      zmk_rpc_rx_notify();
 
-@@ -94,12 +84,21 @@
+@@ -94,12 +85,21 @@
      BT_GATT_CCC(rpc_ccc_cfg_changed, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT));
 
 +bool number17_studio_connected(void) {
@@ -167,13 +213,13 @@
 +    return number17_payload_size(conn ? bt_gatt_get_mtu(conn) : 23);
  }
 
-@@ -122,4 +121,5 @@
+@@ -122,4 +122,5 @@
 
  static int gatt_stop_rx(void) {
 +    atomic_set(&request_link, -1);
      handling_rx = false;
      return 0;
-@@ -148,7 +148,14 @@
+@@ -148,7 +149,14 @@
      uint16_t notify_size = MIN(get_notify_size_for_conn(conn), sizeof(indicate_buffer));
 
 +    if (!bt_gatt_is_subscribed(conn, &rpc_interface.attrs[2], BT_GATT_CCC_INDICATE)) {
@@ -188,19 +234,19 @@
 +            bt_conn_unref(conn);
              return;
          }
-@@ -169,4 +176,5 @@
+@@ -169,4 +177,5 @@
          int err = bt_gatt_indicate(conn, &rpc_indicate_params);
          if (err < 0) {
-+            number17_studio_stage(STUDIO_ERROR);
++            number17_studio_stage(STUDIO_TX_ERROR);
              LOG_WRN("Failed to notify the response %d", err);
              k_sem_give(&indicate_sem);
-@@ -184,4 +192,5 @@
+@@ -184,4 +193,5 @@
 
  static void indicate_cb(struct bt_conn *conn, struct bt_gatt_indicate_params *params, uint8_t err) {
-+    number17_studio_stage(err ? STUDIO_ERROR : STUDIO_CONFIRMED);
++    number17_studio_stage(err ? STUDIO_ACK_ERROR : STUDIO_CONFIRMED);
      k_sem_give(&indicate_sem);
      k_work_submit(&notify_tx_work);
-@@ -228,4 +237,11 @@
+@@ -228,4 +238,11 @@
  static int gatt_rpc_listener(const zmk_event_t *eh) {
      refresh_notify_size();
 +    static int last_profile = -1;
@@ -212,7 +258,7 @@
 +    last_profile = profile;
 
  #if IS_ENABLED(CONFIG_ZMK_STUDIO_LOCK_ON_DISCONNECT)
-@@ -233,4 +249,5 @@
+@@ -233,4 +250,5 @@
 
      if (!conn) {
 +        atomic_set(&request_link, -1);
