@@ -10,7 +10,7 @@ static uint8_t threshold;
 uint8_t number17_debounce_ms(void) { return threshold; }
 
 static void check_transition(struct zmk_debounce_state *state, bool pressed) {
-    const struct zmk_debounce_config defaults = {8, 8};
+    const struct zmk_debounce_config defaults = {4, 4};
     /* The first sample starts the interval. A stable new level must persist
      * for exactly threshold more 1 ms scans. */
     for (int i = 0; i < threshold; i++) {

@@ -10,7 +10,7 @@ keymap = (ROOT / "config/number17.keymap").read_text()
 positions = [(int(r), int(c)) for r, c in re.findall(r"RC\((\d),(\d)\)", dts)]
 expected = {(r, c) for r in range(5) for c in range(4)} - {(4, 0), (4, 3)}
 for edge in ("press", "release"):
-    assert f"debounce-{edge}-ms = <8>;" in dts
+    assert f"debounce-{edge}-ms = <4>;" in dts
 assert len(positions) == dts.count("&key_physical_attrs") == 18
 assert set(positions) == expected
 layers = re.findall(r"^ +bindings = <([^>]+)>;", keymap, re.M)

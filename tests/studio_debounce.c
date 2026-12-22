@@ -6,7 +6,7 @@
 #include <string.h>
 #include "preferences.h"
 
-#define DEFAULT_DEBOUNCE_MS 8
+#define DEFAULT_DEBOUNCE_MS 4
 #define ZMK_CUSTOM_SETTING_WRITE_MODE_PERSIST 1
 #define ZMK_CUSTOM_SETTING_WRITE_MODE_MEMORY 0
 #define ZMK_EV_EVENT_BUBBLE 0
@@ -28,13 +28,13 @@ struct zmk_custom_setting_changed { const struct zmk_custom_setting *setting; };
 typedef struct zmk_custom_setting_changed zmk_event_t;
 typedef int (*settings_read_cb)(void *, void *, size_t);
 struct k_work;
-static int memory = 8, flash = 8;
+static int memory = DEFAULT_DEBOUNCE_MS, flash = DEFAULT_DEBOUNCE_MS;
 static bool migrated;
 static int on_debounce_change(const zmk_event_t *e);
 static bool as_zmk_custom_settings_initialized(const zmk_event_t *e) { return !e; }
 static const zmk_event_t *as_zmk_custom_setting_changed(const zmk_event_t *e) { return e; }
 static bool zmk_custom_setting_matches_default(const struct zmk_custom_setting *s) {
-    return memory == 8;
+    return memory == DEFAULT_DEBOUNCE_MS;
 }
 static int zmk_custom_setting_get_int32(const struct zmk_custom_setting *s, int32_t *out) {
     *out = memory;
@@ -74,7 +74,7 @@ static void fn6(void) {
 int main(void) {
     const struct zmk_custom_setting *s = &number17_debounce_setting;
     on_debounce_change(NULL);
-    assert(number17_debounce_ms() == 8);
+    assert(number17_debounce_ms() == 4);
     uint8_t old = 3;
     load_debounce("debounce", 1, read_old, &old);
     on_debounce_change(NULL);

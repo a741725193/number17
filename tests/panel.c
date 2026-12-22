@@ -25,7 +25,7 @@ int main(void) {
     strcpy(view.battery, "100%");
     strcpy(view.sleep, "1h");
     strcpy(view.idle, "10m");
-    strcpy(view.debounce, "8ms");
+    strcpy(view.debounce, "4ms");
     strcpy(view.footer, "NLOCK");
     for (unsigned i = 0; i < 192; i++) {
         view.selected = (int)(i % 4) - 1;
